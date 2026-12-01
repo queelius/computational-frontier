@@ -1,0 +1,39 @@
+{
+  "id": "c6-saturation-n16",
+  "title": "Exact C_6-Saturation Number sat(16, C_6) and Asymptotic Constant",
+  "domain": "extremal-graph-theory",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Determine the exact saturation number sat(16, C_6) — the minimum number of edges in a 16-vertex C_6-free simple graph where adding any missing edge creates a 6-cycle. Exact values and complete minimum classifications are archived through n = 15 (sat(15, C_6) = 20).",
+  "known_frontier": {
+    "label": "Exact & classified through n = 15: sat(15, C_6) = 20; sat(16, C_6) open",
+    "small_terms": "sat(6..15, C_6) = 9, 10, 11, 12, 13, 14, 16, 17, 19, 20",
+    "open_target": "Determine exact sat(16, C_6) (witness graph + lower-bound proof) or sharpen asymptotic bounds toward 4n/3 + O(1)."
+  },
+  "lean_statement": "Statement.lean",
+  "explore_script": "explore.py",
+  "tags": ["graph-saturation", "cycles", "house-of-graphs", "zenodo", "extremal-graphs"],
+  "references": [
+    {
+      "label": "Zenodo v6 (10.5281/zenodo.23527267)",
+      "url": "https://doi.org/10.5281/zenodo.23527267",
+      "kind": "zenodo"
+    },
+    {
+      "label": "House of Graphs 58092 (sat(15, C_6) = 20)",
+      "url": "https://houseofgraphs.org/graphs/58092",
+      "kind": "hog"
+    },
+    {
+      "label": "queelius/hog-contrib (C6 Saturation)",
+      "url": "https://github.com/queelius/hog-contrib/blob/main/docs/families/c6-saturation.md",
+      "kind": "github"
+    }
+  ],
+  "source_attribution": {
+    "origin": "House of Graphs 58092 & Zenodo 10.5281/zenodo.23527267 (A. R. Towell)",
+    "license": "CC-BY-4.0 / MIT",
+    "url": "https://doi.org/10.5281/zenodo.23527267"
+  },
+  "verified_results": []
+}

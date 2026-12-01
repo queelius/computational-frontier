@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use problems, Lean 4 skeletons, or verification scripts from this repository, please cite it as below."
+title: "Computational Frontier: Curated Open Computational-Frontier Mathematics Problems"
+type: software
+version: "0.1.0"
+date-released: "2026-12-01"
+license: Apache-2.0
+repository-code: "https://github.com/queelius/computational-frontier"
+url: "https://queelius.github.io/computational-frontier/"
+authors:
+  - family-names: "Towell"
+    given-names: "Alexander Richard"
+    orcid: "https://orcid.org/0000-0001-6443-9897"
+    email: "lex@metafunctor.com"
+    alias: "queelius"
+keywords:
+  - lean4
+  - mathematics
+  - open-problems
+  - oeis
+  - formal-verification
+  - extremal-combinatorics
+  - proof-complexity
+  - ai-agents

@@ -1,0 +1,39 @@
+{
+  "id": "sumfree-partition-zmod-3",
+  "title": "Maximum 3-Colorable Sum-Free Subset of Z/nZ",
+  "domain": "additive-combinatorics",
+  "status": "open",
+  "difficulty": "hard",
+  "summary": "Let a(n) (OEIS A396816) be the maximum cardinality of a subset A of Z/nZ that can be partitioned into three sum-free sets (no color class contains a, b, c with a + b = c mod n). Exact values are certified for n = 2..40; a(41) and a general formula remain open.",
+  "known_frontier": {
+    "label": "Exact n = 2..40 certified; a(41) and closed form open",
+    "small_terms": "n=2..20: 1,2,3,4,5,6,7,8,9,10,11,12,13,13,14,14,16,16,18; ...; a(36..40) = 33,32,33,36,36",
+    "open_target": "Certify exact a(41) (witness + UNSAT/formal upper bound) or prove a sharp general upper bound for prime moduli."
+  },
+  "lean_statement": "Statement.lean",
+  "explore_script": "explore.py",
+  "tags": ["schur-numbers", "sum-free", "cyclic-groups", "sat", "oeis-a396816"],
+  "references": [
+    {
+      "label": "OEIS A396816",
+      "url": "https://oeis.org/A396816",
+      "kind": "oeis"
+    },
+    {
+      "label": "OEIS A396815 (k=2 companion)",
+      "url": "https://oeis.org/A396815",
+      "kind": "oeis"
+    },
+    {
+      "label": "queelius/oeis (S-Zn-3)",
+      "url": "https://github.com/queelius/oeis/tree/main/sequences/S-Zn-3",
+      "kind": "github"
+    }
+  ],
+  "source_attribution": {
+    "origin": "OEIS A396816 & queelius/oeis (A. R. Towell)",
+    "license": "CC-BY-4.0 / OEIS",
+    "url": "https://oeis.org/A396816"
+  },
+  "verified_results": []
+}

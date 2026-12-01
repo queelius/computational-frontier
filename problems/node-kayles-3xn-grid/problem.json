@@ -1,0 +1,34 @@
+{
+  "id": "node-kayles-3xn-grid",
+  "title": "Sprague-Grundy Values of Node-Kayles on the 3 x n Grid Graph",
+  "domain": "combinatorial-games",
+  "status": "open",
+  "difficulty": "hard",
+  "summary": "Determine the next Sprague-Grundy value a(18) of impartial normal-play Node-Kayles on the 3 x n grid graph P_3 x P_n (OEIS A316632), and determine whether the sequence is eventually periodic. Exact values are published through n = 17 (a(17) = 2).",
+  "known_frontier": {
+    "label": "Exact through n = 17 (a(17) = 2); a(18) and periodicity open",
+    "small_terms": "a(1..17) = 2, 1, 1, 0, 3, 3, 2, 2, 2, 3, 3, 5, 2, 4, 1, 3, 2",
+    "open_target": "Compute and verify a(18) (54-vertex grid) or prove eventual periodicity / structural nimber bounds for P_3 x P_n."
+  },
+  "lean_statement": "Statement.lean",
+  "explore_script": "explore.py",
+  "tags": ["node-kayles", "sprague-grundy", "nimbers", "grid-graphs", "oeis-a316632"],
+  "references": [
+    {
+      "label": "OEIS A316632",
+      "url": "https://oeis.org/A316632",
+      "kind": "oeis"
+    },
+    {
+      "label": "queelius/oeis (A316632)",
+      "url": "https://github.com/queelius/oeis/tree/main/sequences/A316632",
+      "kind": "github"
+    }
+  ],
+  "source_attribution": {
+    "origin": "OEIS A316632 & queelius/oeis (A. R. Towell)",
+    "license": "CC-BY-4.0 / OEIS",
+    "url": "https://oeis.org/A316632"
+  },
+  "verified_results": []
+}

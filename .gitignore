@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Lean 4 build artifacts
+.lake/
+*.olean
+*.ilean
+*.trace
+
+# OS & editor junk
+.DS_Store
+*.swp
+*~

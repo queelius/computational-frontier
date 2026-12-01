@@ -1,0 +1,39 @@
+{
+  "id": "black-square-queens-n61",
+  "title": "Black-Square Queens Maximum Placement on the 61x61 Board",
+  "domain": "combinatorial-optimization",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Determine the exact maximum number a(61) of mutually non-attacking queens placed exclusively on black squares of a 61x61 chessboard. Known exact values reach a(60)=47, a(62)=48, and a(63)=49, leaving a(61) in {47, 48} as the unique unresolved gap below 63.",
+  "known_frontier": {
+    "label": "a(60)=47, a(62)=48, a(63)=49; a(61) in {47, 48}",
+    "small_terms": "a(1..12) = 1, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9; ...; a(60)=47, a(61)=?, a(62)=48, a(63)=49",
+    "open_target": "Exhibit a valid 48-queen black-square placement on the 61x61 board, or certify no 48-queen placement exists (a(61)=47)."
+  },
+  "lean_statement": "Statement.lean",
+  "explore_script": "explore.py",
+  "tags": ["chessboard", "queens", "sat", "linear-programming", "oeis-a352241"],
+  "references": [
+    {
+      "label": "OEIS A352241",
+      "url": "https://oeis.org/A352241",
+      "kind": "oeis"
+    },
+    {
+      "label": "OEIS a(63)=49 Finite Proof (a352241.txt)",
+      "url": "https://oeis.org/A352241/a352241.txt",
+      "kind": "oeis"
+    },
+    {
+      "label": "queelius/oeis (A352241)",
+      "url": "https://github.com/queelius/oeis/tree/main/sequences/A352241",
+      "kind": "github"
+    }
+  ],
+  "source_attribution": {
+    "origin": "OEIS A352241 & queelius/oeis (A. R. Towell)",
+    "license": "CC-BY-4.0 / OEIS",
+    "url": "https://oeis.org/A352241"
+  },
+  "verified_results": []
+}

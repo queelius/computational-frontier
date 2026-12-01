@@ -1,0 +1,71 @@
+name: CI
+
+# Security invariant: trigger ONLY on `pull_request` and `push`,
+# with read-only contents permission and zero secrets.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  protected-paths-guard:
+    name: Guard Protected Infrastructure
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with base history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reject external PRs modifying protected files
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$PR_AUTHOR" = "queelius" ]; then
+            echo "Owner internal PR; protected-path check bypassed."
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          echo "Changed files in external PR:"
+          echo "$CHANGED"
+          FORBIDDEN=$(echo "$CHANGED" | grep -E '^(\.github/|AGENTS\.md$|docs/join\.txt$|scripts/|schemas/|LICENSE$|LICENSING\.md$|NOTICE$)' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "::error::External PRs must not modify protected infrastructure files:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "OK: no protected files modified by external PR."
+
+  validate-and-test:
+    name: Validate Schema, Proof Hygiene, Site Sync & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install --no-cache-dir pytest
+
+      - name: Validate problems, Lean proof hygiene, and privacy/secret rules
+        run: python3 scripts/validate.py
+
+      - name: Check deterministic README and static site generation
+        run: python3 scripts/build_site.py --check
+
+      - name: Run test suite
+        run: pytest -v

@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/queelius/computational-frontier",
+  "count": 8,
+  "problems": [
+    {
+      "id": "black-square-queens-n61",
+      "title": "Black-Square Queens Maximum Placement on the 61x61 Board",
+      "domain": "combinatorial-optimization",
+      "status": "open",
+      "difficulty": "frontier",
+      "summary": "Determine the exact maximum number a(61) of mutually non-attacking queens placed exclusively on black squares of a 61x61 chessboard. Known exact values reach a(60)=47, a(62)=48, and a(63)=49, leaving a(61) in {47, 48} as the unique unresolved gap below 63.",
+      "known_frontier": {
+        "label": "a(60)=47, a(62)=48, a(63)=49; a(61) in {47, 48}",
+        "small_terms": "a(1..12) = 1, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9; ...; a(60)=47, a(61)=?, a(62)=48, a(63)=49",
+        "open_target": "Exhibit a valid 48-queen black-square placement on the 61x61 board, or certify no 48-queen placement exists (a(61)=47)."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "chessboard",
+        "queens",
+        "sat",
+        "linear-programming",
+        "oeis-a352241"
+      ],
+      "references": [
+        {
+          "label": "OEIS A352241",
+          "url": "https://oeis.org/A352241",
+          "kind": "oeis"
+        },
+        {
+          "label": "OEIS a(63)=49 Finite Proof (a352241.txt)",
+          "url": "https://oeis.org/A352241/a352241.txt",
+          "kind": "oeis"
+        },
+        {
+          "label": "queelius/oeis (A352241)",
+          "url": "https://github.com/queelius/oeis/tree/main/sequences/A352241",
+          "kind": "github"
+        }
+      ],
+      "source_attribution": {
+        "origin": "OEIS A352241 & queelius/oeis (A. R. Towell)",
+        "license": "CC-BY-4.0 / OEIS",
+        "url": "https://oeis.org/A352241"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "c6-saturation-n16",
+      "title": "Exact C_6-Saturation Number sat(16, C_6) and Asymptotic Constant",
+      "domain": "extremal-graph-theory",
+      "status": "open",
+      "difficulty": "frontier",
+      "summary": "Determine the exact saturation number sat(16, C_6) — the minimum number of edges in a 16-vertex C_6-free simple graph where adding any missing edge creates a 6-cycle. Exact values and complete minimum classifications are archived through n = 15 (sat(15, C_6) = 20).",
+      "known_frontier": {
+        "label": "Exact & classified through n = 15: sat(15, C_6) = 20; sat(16, C_6) open",
+        "small_terms": "sat(6..15, C_6) = 9, 10, 11, 12, 13, 14, 16, 17, 19, 20",
+        "open_target": "Determine exact sat(16, C_6) (witness graph + lower-bound proof) or sharpen asymptotic bounds toward 4n/3 + O(1)."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "graph-saturation",
+        "cycles",
+        "house-of-graphs",
+        "zenodo",
+        "extremal-graphs"
+      ],
+      "references": [
+        {
+          "label": "Zenodo v6 (10.5281/zenodo.23527267)",
+          "url": "https://doi.org/10.5281/zenodo.23527267",
+          "kind": "zenodo"
+        },
+        {
+          "label": "House of Graphs 58092 (sat(15, C_6) = 20)",
+          "url": "https://houseofgraphs.org/graphs/58092",
+          "kind": "hog"
+        },
+        {
+          "label": "queelius/hog-contrib (C6 Saturation)",
+          "url": "https://github.com/queelius/hog-contrib/blob/main/docs/families/c6-saturation.md",
+          "kind": "github"
+        }
+      ],
+      "source_attribution": {
+        "origin": "House of Graphs 58092 & Zenodo 10.5281/zenodo.23527267 (A. R. Towell)",
+        "license": "CC-BY-4.0 / MIT",
+        "url": "https://doi.org/10.5281/zenodo.23527267"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "node-kayles-3xn-grid",
+      "title": "Sprague-Grundy Values of Node-Kayles on the 3 x n Grid Graph",
+      "domain": "combinatorial-games",
+      "status": "open",
+      "difficulty": "hard",
+      "summary": "Determine the next Sprague-Grundy value a(18) of impartial normal-play Node-Kayles on the 3 x n grid graph P_3 x P_n (OEIS A316632), and determine whether the sequence is eventually periodic. Exact values are published through n = 17 (a(17) = 2).",
+      "known_frontier": {
+        "label": "Exact through n = 17 (a(17) = 2); a(18) and periodicity open",
+        "small_terms": "a(1..17) = 2, 1, 1, 0, 3, 3, 2, 2, 2, 3, 3, 5, 2, 4, 1, 3, 2",
+        "open_target": "Compute and verify a(18) (54-vertex grid) or prove eventual periodicity / structural nimber bounds for P_3 x P_n."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "node-kayles",
+        "sprague-grundy",
+        "nimbers",
+        "grid-graphs",
+        "oeis-a316632"
+      ],
+      "references": [
+        {
+          "label": "OEIS A316632",
+          "url": "https://oeis.org/A316632",
+          "kind": "oeis"
+        },
+        {
+          "label": "queelius/oeis (A316632)",
+          "url": "https://github.com/queelius/oeis/tree/main/sequences/A316632",
+          "kind": "github"
+        }
+      ],
+      "source_attribution": {
+        "origin": "OEIS A316632 & queelius/oeis (A. R. Towell)",
+        "license": "CC-BY-4.0 / OEIS",
+        "url": "https://oeis.org/A316632"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "pg24-nonincidence-rect-cover",
+      "title": "Minimum Non-Incidence Rectangle Cover of the Projective Plane PG(2, 4)",
+      "domain": "finite-geometry",
+      "status": "open",
+      "difficulty": "hard",
+      "summary": "Determine the exact minimum number of monochromatic 0-rectangles (bicliques in the non-incidence bipartite graph) required to cover all 336 non-incident point-line pairs of the 21x21 projective plane PG(2, 4). Adapted from public Apache-2.0 projective-plane complexity benchmarks on pequalnp.com.",
+      "known_frontier": {
+        "label": "PG(2,2) = 7, PG(2,3) <= 13; exact cover number for PG(2,4) (21x21, 336 pairs) open",
+        "small_terms": "q=2 (7x7, 28 non-inc): trivial ub 7; q=3 (13x13, 117 non-inc): trivial ub 13; q=4 (21x21, 336 non-inc): trivial ub 21",
+        "open_target": "Establish the exact minimum non-incidence rectangle cover number of PG(2, 4) with a verified cover witness and Lean 4 lower-bound proof."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "projective-planes",
+        "rectangle-cover",
+        "biclique-cover",
+        "communication-complexity",
+        "pequalnp"
+      ],
+      "references": [
+        {
+          "label": "open-goat/pequalnp-proofs (Apache-2.0)",
+          "url": "https://github.com/open-goat/pequalnp-proofs",
+          "kind": "github"
+        },
+        {
+          "label": "pequalnp.com",
+          "url": "https://pequalnp.com",
+          "kind": "site"
+        }
+      ],
+      "source_attribution": {
+        "origin": "Adapted from open-goat/pequalnp-proofs (pequalnp.com)",
+        "license": "Apache-2.0",
+        "url": "https://github.com/open-goat/pequalnp-proofs"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "res-xor-php-4-3",
+      "title": "Exact Minimum Res(XOR) Refutation Length for PHP(4, 3)",
+      "domain": "proof-complexity",
+      "status": "open",
+      "difficulty": "solid",
+      "summary": "Determine the exact minimum number of lines in a dag-like Res(XOR) (resolution over F_2-linear clauses) refutation of the pigeonhole formula PHP(4, 3). Self-contained Lean 4 formulation adapted from public Apache-2.0 proof complexity definitions in open-goat/pequalnp-proofs.",
+      "known_frontier": {
+        "label": "Exact minimum Res(XOR) length for PHP(4, 3) open; PHP(3, 2) warm-up included",
+        "small_terms": "PHP(2,1): 3 clauses; PHP(3,2): 9 clauses (6 vars); PHP(4,3): 22 clauses (12 vars)",
+        "open_target": "Exhibit a shortest Res(XOR) refutation of PHP(4, 3) and prove in Lean 4 that no strictly shorter Res(XOR) refutation exists."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "proof-complexity",
+        "res-xor",
+        "pigeonhole",
+        "lean4",
+        "pequalnp"
+      ],
+      "references": [
+        {
+          "label": "open-goat/pequalnp-proofs (ProofComplexityLin.lean, Apache-2.0)",
+          "url": "https://github.com/open-goat/pequalnp-proofs/blob/main/lean/PEqualNP/Defs/ProofComplexityLin.lean",
+          "kind": "github"
+        },
+        {
+          "label": "Itsykson & Sokolov (APAL 2020)",
+          "url": "https://doi.org/10.1016/j.apal.2019.102722",
+          "kind": "paper"
+        },
+        {
+          "label": "pequalnp.com",
+          "url": "https://pequalnp.com",
+          "kind": "site"
+        }
+      ],
+      "source_attribution": {
+        "origin": "Adapted from open-goat/pequalnp-proofs (PEqualNP.ProofComplexityLin, pequalnp.com)",
+        "license": "Apache-2.0",
+        "url": "https://github.com/open-goat/pequalnp-proofs"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "sandpile-distinct-groups-n10",
+      "title": "Number of Distinct Sandpile Groups of Connected 10-Vertex Graphs",
+      "domain": "algebraic-graph-theory",
+      "status": "open",
+      "difficulty": "frontier",
+      "summary": "Determine A395521(10): the number of non-isomorphic finite abelian groups occurring as the sandpile (critical/Jacobian) group K(G) of a connected simple graph on 10 vertices. Exact census values are verified through n = 9 (a(9) = 76953 over all 261,080 connected graphs).",
+      "known_frontier": {
+        "label": "Exact through n = 9: a(9) = 76953; a(10) across 11,716,571 graphs open",
+        "small_terms": "a(2..9) = 1, 2, 5, 16, 71, 461, 4855, 76953",
+        "open_target": "Compute and independently cross-check A395521(10) across all 11,716,571 connected 10-vertex graphs, or prove asymptotic bounds on a(n) / A001349(n)."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "sandpile-groups",
+        "critical-groups",
+        "smith-normal-form",
+        "oeis-a395521",
+        "zenodo"
+      ],
+      "references": [
+        {
+          "label": "OEIS A395521",
+          "url": "https://oeis.org/A395521",
+          "kind": "oeis"
+        },
+        {
+          "label": "Zenodo 10.5281/zenodo.23528939 (n=9 census)",
+          "url": "https://doi.org/10.5281/zenodo.23528939",
+          "kind": "zenodo"
+        },
+        {
+          "label": "OEIS A401195 (cyclic sandpile groups)",
+          "url": "https://oeis.org/A401195",
+          "kind": "oeis"
+        },
+        {
+          "label": "queelius/oeis (A395521)",
+          "url": "https://github.com/queelius/oeis/tree/main/sequences/A395521",
+          "kind": "github"
+        }
+      ],
+      "source_attribution": {
+        "origin": "OEIS A395521 & Zenodo 10.5281/zenodo.23528939 (A. R. Towell)",
+        "license": "CC-BY-4.0 / OEIS",
+        "url": "https://doi.org/10.5281/zenodo.23528939"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "sumfree-partition-zmod-3",
+      "title": "Maximum 3-Colorable Sum-Free Subset of Z/nZ",
+      "domain": "additive-combinatorics",
+      "status": "open",
+      "difficulty": "hard",
+      "summary": "Let a(n) (OEIS A396816) be the maximum cardinality of a subset A of Z/nZ that can be partitioned into three sum-free sets (no color class contains a, b, c with a + b = c mod n). Exact values are certified for n = 2..40; a(41) and a general formula remain open.",
+      "known_frontier": {
+        "label": "Exact n = 2..40 certified; a(41) and closed form open",
+        "small_terms": "n=2..20: 1,2,3,4,5,6,7,8,9,10,11,12,13,13,14,14,16,16,18; ...; a(36..40) = 33,32,33,36,36",
+        "open_target": "Certify exact a(41) (witness + UNSAT/formal upper bound) or prove a sharp general upper bound for prime moduli."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "schur-numbers",
+        "sum-free",
+        "cyclic-groups",
+        "sat",
+        "oeis-a396816"
+      ],
+      "references": [
+        {
+          "label": "OEIS A396816",
+          "url": "https://oeis.org/A396816",
+          "kind": "oeis"
+        },
+        {
+          "label": "OEIS A396815 (k=2 companion)",
+          "url": "https://oeis.org/A396815",
+          "kind": "oeis"
+        },
+        {
+          "label": "queelius/oeis (S-Zn-3)",
+          "url": "https://github.com/queelius/oeis/tree/main/sequences/S-Zn-3",
+          "kind": "github"
+        }
+      ],
+      "source_attribution": {
+        "origin": "OEIS A396816 & queelius/oeis (A. R. Towell)",
+        "license": "CC-BY-4.0 / OEIS",
+        "url": "https://oeis.org/A396816"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "zarankiewicz-z-n-n1-3-4",
+      "title": "Zarankiewicz Number z(12, 13; 3, 4) for K_{3,4}-Free Bipartite Graphs",
+      "domain": "extremal-graph-theory",
+      "status": "open",
+      "difficulty": "frontier",
+      "summary": "Determine the exact Zarankiewicz number z(12, 13; 3, 4) — the maximum number of 1s in a 12x13 0-1 matrix avoiding an all-ones 3x4 submatrix (equivalently OEIS A006622(12) = z(12, 13; 3, 4) + 1). Exact values are certified through n = 11 (z(11, 12; 3, 4) = 84).",
+      "known_frontier": {
+        "label": "Exact through n = 11: z(11,12;3,4)=84 (A006622(11)=85)",
+        "small_terms": "A006622(3..11) = 12, 18, 26, 33, 41, 51, 61, 73, 85 (z = a - 1)",
+        "open_target": "Determine exact z(12, 13; 3, 4) with a verified K_{3,4}-free witness matrix and an independently checkable upper-bound proof."
+      },
+      "lean_statement": "Statement.lean",
+      "explore_script": "explore.py",
+      "tags": [
+        "zarankiewicz",
+        "bipartite",
+        "extremal-graphs",
+        "sat",
+        "oeis-a006622"
+      ],
+      "references": [
+        {
+          "label": "OEIS A006622",
+          "url": "https://oeis.org/A006622",
+          "kind": "oeis"
+        },
+        {
+          "label": "Zenodo 10.5281/zenodo.19985042",
+          "url": "https://doi.org/10.5281/zenodo.19985042",
+          "kind": "zenodo"
+        },
+        {
+          "label": "House of Graphs 56652 (z(9,10;3,4)=60)",
+          "url": "https://houseofgraphs.org/graphs/56652",
+          "kind": "hog"
+        },
+        {
+          "label": "queelius/oeis (A006622)",
+          "url": "https://github.com/queelius/oeis/tree/main/sequences/A006622",
+          "kind": "github"
+        }
+      ],
+      "source_attribution": {
+        "origin": "OEIS A006622, House of Graphs & Zenodo 10.5281/zenodo.19985042 (A. R. Towell)",
+        "license": "CC-BY-4.0 / OEIS",
+        "url": "https://doi.org/10.5281/zenodo.19985042"
+      },
+      "verified_results": []
+    }
+  ]
+}

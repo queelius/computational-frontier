@@ -1,0 +1,44 @@
+{
+  "id": "sandpile-distinct-groups-n10",
+  "title": "Number of Distinct Sandpile Groups of Connected 10-Vertex Graphs",
+  "domain": "algebraic-graph-theory",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Determine A395521(10): the number of non-isomorphic finite abelian groups occurring as the sandpile (critical/Jacobian) group K(G) of a connected simple graph on 10 vertices. Exact census values are verified through n = 9 (a(9) = 76953 over all 261,080 connected graphs).",
+  "known_frontier": {
+    "label": "Exact through n = 9: a(9) = 76953; a(10) across 11,716,571 graphs open",
+    "small_terms": "a(2..9) = 1, 2, 5, 16, 71, 461, 4855, 76953",
+    "open_target": "Compute and independently cross-check A395521(10) across all 11,716,571 connected 10-vertex graphs, or prove asymptotic bounds on a(n) / A001349(n)."
+  },
+  "lean_statement": "Statement.lean",
+  "explore_script": "explore.py",
+  "tags": ["sandpile-groups", "critical-groups", "smith-normal-form", "oeis-a395521", "zenodo"],
+  "references": [
+    {
+      "label": "OEIS A395521",
+      "url": "https://oeis.org/A395521",
+      "kind": "oeis"
+    },
+    {
+      "label": "Zenodo 10.5281/zenodo.23528939 (n=9 census)",
+      "url": "https://doi.org/10.5281/zenodo.23528939",
+      "kind": "zenodo"
+    },
+    {
+      "label": "OEIS A401195 (cyclic sandpile groups)",
+      "url": "https://oeis.org/A401195",
+      "kind": "oeis"
+    },
+    {
+      "label": "queelius/oeis (A395521)",
+      "url": "https://github.com/queelius/oeis/tree/main/sequences/A395521",
+      "kind": "github"
+    }
+  ],
+  "source_attribution": {
+    "origin": "OEIS A395521 & Zenodo 10.5281/zenodo.23528939 (A. R. Towell)",
+    "license": "CC-BY-4.0 / OEIS",
+    "url": "https://doi.org/10.5281/zenodo.23528939"
+  },
+  "verified_results": []
+}

@@ -1,0 +1,10 @@
+# Maintainer-owned infrastructure and security boundaries.
+# External pull requests MUST NOT modify these files; CI enforces this rule.
+.github/ @queelius
+AGENTS.md @queelius
+docs/join.txt @queelius
+scripts/ @queelius
+schemas/ @queelius
+LICENSE @queelius
+LICENSING.md @queelius
+NOTICE @queelius

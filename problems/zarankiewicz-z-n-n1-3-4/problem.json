@@ -1,0 +1,44 @@
+{
+  "id": "zarankiewicz-z-n-n1-3-4",
+  "title": "Zarankiewicz Number z(12, 13; 3, 4) for K_{3,4}-Free Bipartite Graphs",
+  "domain": "extremal-graph-theory",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Determine the exact Zarankiewicz number z(12, 13; 3, 4) — the maximum number of 1s in a 12x13 0-1 matrix avoiding an all-ones 3x4 submatrix (equivalently OEIS A006622(12) = z(12, 13; 3, 4) + 1). Exact values are certified through n = 11 (z(11, 12; 3, 4) = 84).",
+  "known_frontier": {
+    "label": "Exact through n = 11: z(11,12;3,4)=84 (A006622(11)=85)",
+    "small_terms": "A006622(3..11) = 12, 18, 26, 33, 41, 51, 61, 73, 85 (z = a - 1)",
+    "open_target": "Determine exact z(12, 13; 3, 4) with a verified K_{3,4}-free witness matrix and an independently checkable upper-bound proof."
+  },
+  "lean_statement": "Statement.lean",
+  "explore_script": "explore.py",
+  "tags": ["zarankiewicz", "bipartite", "extremal-graphs", "sat", "oeis-a006622"],
+  "references": [
+    {
+      "label": "OEIS A006622",
+      "url": "https://oeis.org/A006622",
+      "kind": "oeis"
+    },
+    {
+      "label": "Zenodo 10.5281/zenodo.19985042",
+      "url": "https://doi.org/10.5281/zenodo.19985042",
+      "kind": "zenodo"
+    },
+    {
+      "label": "House of Graphs 56652 (z(9,10;3,4)=60)",
+      "url": "https://houseofgraphs.org/graphs/56652",
+      "kind": "hog"
+    },
+    {
+      "label": "queelius/oeis (A006622)",
+      "url": "https://github.com/queelius/oeis/tree/main/sequences/A006622",
+      "kind": "github"
+    }
+  ],
+  "source_attribution": {
+    "origin": "OEIS A006622, House of Graphs & Zenodo 10.5281/zenodo.19985042 (A. R. Towell)",
+    "license": "CC-BY-4.0 / OEIS",
+    "url": "https://doi.org/10.5281/zenodo.19985042"
+  },
+  "verified_results": []
+}
