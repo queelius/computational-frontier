@@ -123,3 +123,79 @@ def test_lean_skeletons_typecheck(lean_path: Path) -> None:
         check=False,
     )
     assert proc.returncode == 0, f"Lean failed on {lean_path}:\n{proc.stdout}\n{proc.stderr}"
+
+
+# ---------------------------------------------------------------------------
+# Formal targets must not be provable without solving the problem.
+# A target like `∃ k, IsExact n k` is provable classically for any n, so every
+# "determine the value" target must be stated against a numeral answer hole.
+# ---------------------------------------------------------------------------
+
+needs_lean = pytest.mark.skipif(shutil.which("lean") is None, reason="lean binary not installed")
+
+
+def _problem(pid: str) -> dict:
+    return json.loads((REPO_ROOT / "problems" / pid / "problem.json").read_text(encoding="utf-8"))
+
+
+def test_lean_targets_are_required() -> None:
+    data = _problem("sumfree-partition-zmod-3")
+    del data["lean_targets"]
+    errs = validate.validate_problem_data(data, "sumfree-partition-zmod-3")
+    assert any("lean_targets" in e for e in errs), errs
+
+
+def test_exact_target_without_answer_hole_is_rejected() -> None:
+    data = _problem("sumfree-partition-zmod-3")
+    exact = next(t for t in data["lean_targets"] if t["role"] == "exact")
+    exact["holes"] = []
+    errs = validate.validate_problem_data(data, "sumfree-partition-zmod-3")
+    assert any("hole" in e for e in errs), errs
+
+
+def test_problem_needs_a_target_beyond_warmups() -> None:
+    data = _problem("sumfree-partition-zmod-3")
+    data["lean_targets"] = [t for t in data["lean_targets"] if t["role"] == "warmup"]
+    errs = validate.validate_problem_data(data, "sumfree-partition-zmod-3")
+    assert any("warmup" in e for e in errs), errs
+
+
+def test_every_problem_has_an_exact_target_with_a_hole() -> None:
+    for p in build_site.load_problems(REPO_ROOT):
+        exact = [t for t in p["lean_targets"] if t["role"] == "exact"]
+        assert exact, f"{p['id']} has no exact target"
+        assert all(t["holes"] for t in exact), p["id"]
+
+
+@needs_lean
+def test_lean_targets_resolve_in_every_statement() -> None:
+    for p in build_site.load_problems(REPO_ROOT):
+        stmt = REPO_ROOT / "problems" / p["id"] / p["lean_statement"]
+        errs = validate.check_lean_targets(stmt, p["lean_targets"], shutil.which("lean"))
+        assert errs == [], (p["id"], errs)
+
+
+@needs_lean
+def test_lean_target_check_flags_exact_target_that_ignores_its_hole(tmp_path: Path) -> None:
+    stmt = tmp_path / "Statement.lean"
+    stmt.write_text(
+        "namespace T\n"
+        "def answer : Nat := sorry\n"
+        "def IsMax (k : Nat) : Prop := k < 5 ∧ ∀ n, n < 5 → n ≤ k\n"
+        "theorem exact_v : ∃ k : Nat, IsMax k := by sorry\n"
+        "end T\n",
+        encoding="utf-8",
+    )
+    targets = [{"decl": "T.exact_v", "role": "exact", "holes": ["T.answer"]}]
+    errs = validate.check_lean_targets(stmt, targets, shutil.which("lean"))
+    assert any("does not mention" in e for e in errs), errs
+
+
+@needs_lean
+def test_lean_target_check_flags_missing_target_and_non_nat_hole(tmp_path: Path) -> None:
+    stmt = tmp_path / "Statement.lean"
+    stmt.write_text("namespace T\ndef answer : Bool := sorry\nend T\n", encoding="utf-8")
+    targets = [{"decl": "T.nope", "role": "exact", "holes": ["T.answer"]}]
+    errs = validate.check_lean_targets(stmt, targets, shutil.which("lean"))
+    joined = "\n".join(errs)
+    assert "T.nope" in joined and "T.answer" in joined, errs

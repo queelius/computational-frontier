@@ -61,11 +61,19 @@ jobs:
       - name: Install pytest
         run: python3 -m pip install --no-cache-dir pytest
 
-      - name: Validate problems, Lean proof hygiene, and privacy/secret rules
-        run: python3 scripts/validate.py
+      - name: Install Lean 4.16.0 via elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.16.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Validate problems, Lean statements and targets, hygiene, and privacy rules
+        run: python3 scripts/validate.py --lean
 
       - name: Check deterministic README and static site generation
         run: python3 scripts/build_site.py --check
 
-      - name: Run test suite
-        run: pytest -v
+      - name: Run test suite (Lean tests must not skip)
+        run: |
+          pytest -v -rs | tee pytest.log
+          if grep -q "SKIPPED" pytest.log; then echo "::error::Lean tests were skipped"; exit 1; fi

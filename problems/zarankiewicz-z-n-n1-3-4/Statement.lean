@@ -33,8 +33,12 @@ def IsZarankiewicz (m n s t k : Nat) : Prop :=
 theorem base_case_z_3_4 : IsZarankiewicz 3 4 3 4 11 := by
   sorry
 
-/-- Open frontier target: establish the exact value of `z(12, 13; 3, 4)`. -/
-theorem exact_z_12_13_3_4 : ∃ k : Nat, IsZarankiewicz 12 13 3 4 k := by
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: `z(12, 13; 3, 4) = answer`. -/
+theorem exact_z_12_13_3_4 : IsZarankiewicz 12 13 3 4 answer := by
   sorry
 
 end ComputationalFrontier.Zarankiewicz34

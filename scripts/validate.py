@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,9 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 URL_RE = re.compile(r"^https?://\S+$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 LEAN_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.lean$")
+# Fully qualified Lean declaration name; also guarantees safe interpolation into generated checks.
+LEAN_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)+$")
+VALID_TARGET_ROLES = {"exact", "bound", "warmup"}
 PY_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
 
 # Forbidden tokens in contributor Proof.lean (and any non-skeleton Lean file).
@@ -108,6 +112,98 @@ def strip_lean_comments(src: str) -> str:
     return "".join(out)
 
 
+def validate_lean_targets(targets: Any) -> list[str]:
+    """Check `lean_targets` metadata: names, roles, and answer holes for exact targets."""
+    if targets is None:
+        return []  # reported as a missing required key
+    if not isinstance(targets, list) or not targets:
+        return ["lean_targets must be a non-empty list"]
+    errors: list[str] = []
+    seen: set[str] = set()
+    for idx, t in enumerate(targets):
+        where = f"lean_targets[{idx}]"
+        if not isinstance(t, dict) or set(t.keys()) != {"decl", "role", "holes"}:
+            errors.append(f"{where} must be an object with keys decl, role, holes")
+            continue
+        decl, role, holes = t["decl"], t["role"], t["holes"]
+        if not isinstance(decl, str) or not LEAN_NAME_RE.match(decl):
+            errors.append(f"{where}.decl must be a fully qualified Lean name, got {decl!r}")
+        elif decl in seen:
+            errors.append(f"{where}.decl {decl!r} is listed twice")
+        else:
+            seen.add(decl)
+        if role not in VALID_TARGET_ROLES:
+            errors.append(f"{where}.role must be one of {sorted(VALID_TARGET_ROLES)}, got {role!r}")
+        if not isinstance(holes, list) or any(
+            not isinstance(h, str) or not LEAN_NAME_RE.match(h) for h in holes
+        ):
+            errors.append(f"{where}.holes must be a list of fully qualified Lean names")
+            continue
+        if role == "exact" and not holes:
+            errors.append(
+                f"{where}: exact target {decl!r} needs an answer hole "
+                "(`def answer : Nat := sorry`); `∃ k, IsExact k` is provable without solving the problem"
+            )
+        if role != "exact" and holes:
+            errors.append(f"{where}: only exact targets take answer holes")
+    if all(isinstance(t, dict) and t.get("role") == "warmup" for t in targets):
+        errors.append("lean_targets needs at least one exact or bound target, not only warmup lemmas")
+    return errors
+
+
+def lean_target_check_source(statement_text: str, targets: list[dict[str, Any]]) -> str:
+    """Lean source that re-elaborates a statement and checks its declared targets.
+
+    Each target must be a theorem; each hole must be a `Nat`-valued definition that
+    the target's type refers to. Names come from validated metadata (LEAN_NAME_RE).
+    """
+    lines = ["import Lean", statement_text.rstrip(), "", "open Lean"]
+    for t in targets:
+        decl = t["decl"]
+        lines += [
+            "",
+            "#eval show CoreM Unit from do",
+            "  let env ← getEnv",
+            f"  match env.find? `{decl} with",
+            "  | some (.thmInfo tv) =>",
+        ]
+        for h in t["holes"]:
+            lines += [
+                f"    unless tv.type.getUsedConstants.contains `{h} do",
+                f'      throwError "target {decl} does not mention its answer hole {h}"',
+            ]
+        lines += [
+            "    pure ()",
+            f'  | some _ => throwError "target {decl} is not a theorem"',
+            f'  | none => throwError "target {decl} is not declared in the statement"',
+        ]
+    # One #eval per hole, so each problem is reported even if a target check fails.
+    for h in sorted({h for t in targets for h in t["holes"]}):
+        lines += [
+            "",
+            "#eval show CoreM Unit from do",
+            f"  match (← getEnv).find? `{h} with",
+            "  | some (.defnInfo dv) =>",
+            "    unless dv.type == mkConst ``Nat do",
+            f'      throwError "answer hole {h} must be a definition of type Nat"',
+            f'  | _ => throwError "answer hole {h} must be a definition of type Nat"',
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def check_lean_targets(statement: Path, targets: list[dict[str, Any]], lean_bin: str) -> list[str]:
+    """Elaborate `statement` with Lean and verify its `lean_targets`; return errors."""
+    source = lean_target_check_source(statement.read_text(encoding="utf-8"), targets)
+    with tempfile.TemporaryDirectory(prefix="cf-targets-") as tmp:
+        check = Path(tmp) / "TargetCheck.lean"
+        check.write_text(source, encoding="utf-8")
+        proc = subprocess.run([lean_bin, str(check)], capture_output=True, text=True, check=False)
+    if proc.returncode == 0:
+        return []
+    msgs = [ln for ln in (proc.stdout + proc.stderr).splitlines() if "error" in ln]
+    return [f"{statement}: lean_targets check failed: {m}" for m in (msgs or [proc.stderr.strip()])]
+
+
 def validate_problem_data(data: Any, expected_id: str) -> list[str]:
     """Validate one parsed problem.json object against schemas/problem.schema.json rules."""
     errors: list[str] = []
@@ -123,6 +219,7 @@ def validate_problem_data(data: Any, expected_id: str) -> list[str]:
         "summary",
         "known_frontier",
         "lean_statement",
+        "lean_targets",
         "tags",
         "references",
         "source_attribution",
@@ -173,6 +270,8 @@ def validate_problem_data(data: Any, expected_id: str) -> list[str]:
     ls = data.get("lean_statement")
     if not isinstance(ls, str) or not LEAN_PATH_RE.match(ls):
         errors.append(f"invalid lean_statement path: {ls!r}")
+
+    errors.extend(validate_lean_targets(data.get("lean_targets")))
 
     es = data.get("explore_script")
     if es is not None and (not isinstance(es, str) or not PY_PATH_RE.match(es)):
@@ -350,6 +449,16 @@ def validate_repo(root: Path = REPO_ROOT, typecheck_lean: bool = False) -> list[
                         f"{lean_file.relative_to(root)}: lean typecheck failed:\n"
                         f"{proc.stdout}{proc.stderr}".strip()
                     )
+
+        targets = data.get("lean_targets")
+        if (
+            typecheck_lean
+            and lean_bin
+            and stmt_path is not None
+            and stmt_path.is_file()
+            and not validate_lean_targets(targets)
+        ):
+            errors.extend(check_lean_targets(stmt_path, targets, lean_bin))
 
     errors.extend(check_privacy_and_secrets(root))
     return errors

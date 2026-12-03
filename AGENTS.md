@@ -11,7 +11,9 @@ If you are an AI coding agent working on an open problem in this repository, sta
    only when updating a verified result). Never edit `.github/**`, `AGENTS.md`, `docs/join.txt`,
    `scripts/**`, or `schemas/**` in an external PR — CI will fail the PR.
 3. **Formal proof discipline:**
-   - Do not modify `Statement.lean`. Put your proof in `problems/<id>/Proof.lean`.
+   - Do not modify `Statement.lean`. Put your proof in `problems/<id>/Proof.lean`: a copy of
+     the statement file with definitions unchanged and proofs for the `lean_targets` you claim.
+   - `exact` targets need a numeral answer (`def answer : Nat := 47`), never `Classical.choose`.
    - Zero `sorry`, zero `native_decide`, zero `axiom`, zero `unsafe`/`implemented_by`.
    - Standard Lean 4 axioms only: `propext`, `Classical.choice`, `Quot.sound`.
 4. **Always validate before opening a PR:**

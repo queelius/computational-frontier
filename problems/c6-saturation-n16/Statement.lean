@@ -56,8 +56,12 @@ def IsSatC6 (n k : Nat) : Prop :=
   (∃ G : FinGraph n, IsC6Saturated G ∧ edgeCount G = k) ∧
   (∀ G : FinGraph n, IsC6Saturated G → k ≤ edgeCount G)
 
-/-- Open frontier target: determine the exact value of `sat(16, C_6)`. -/
-theorem exact_sat_16_C6 : ∃ k : Nat, IsSatC6 16 k := by
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: `sat(16, C_6) = answer`. -/
+theorem exact_sat_16_C6 : IsSatC6 16 answer := by
   sorry
 
 end ComputationalFrontier.C6SaturationN16

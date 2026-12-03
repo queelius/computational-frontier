@@ -11,6 +11,23 @@
     "open_target": "Exhibit a valid 48-queen black-square placement on the 61x61 board, or certify no 48-queen placement exists (a(61)=47)."
   },
   "lean_statement": "Statement.lean",
+  "lean_targets": [
+    {
+      "decl": "ComputationalFrontier.BlackSquareQueensN61.a61_ge_48",
+      "role": "bound",
+      "holes": []
+    },
+    {
+      "decl": "ComputationalFrontier.BlackSquareQueensN61.a61_le_47",
+      "role": "bound",
+      "holes": []
+    },
+    {
+      "decl": "ComputationalFrontier.BlackSquareQueensN61.exact_a61",
+      "role": "exact",
+      "holes": ["ComputationalFrontier.BlackSquareQueensN61.answer"]
+    }
+  ],
   "explore_script": "explore.py",
   "tags": ["chessboard", "queens", "sat", "linear-programming", "oeis-a352241"],
   "references": [

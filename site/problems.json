@@ -16,6 +16,25 @@
         "open_target": "Exhibit a valid 48-queen black-square placement on the 61x61 board, or certify no 48-queen placement exists (a(61)=47)."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.BlackSquareQueensN61.a61_ge_48",
+          "role": "bound",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.BlackSquareQueensN61.a61_le_47",
+          "role": "bound",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.BlackSquareQueensN61.exact_a61",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.BlackSquareQueensN61.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "chessboard",
@@ -61,6 +80,15 @@
         "open_target": "Determine exact sat(16, C_6) (witness graph + lower-bound proof) or sharpen asymptotic bounds toward 4n/3 + O(1)."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.C6SaturationN16.exact_sat_16_C6",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.C6SaturationN16.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "graph-saturation",
@@ -106,6 +134,20 @@
         "open_target": "Compute and verify a(18) (54-vertex grid) or prove eventual periodicity / structural nimber bounds for P_3 x P_n."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.NodeKayles3xN.grid_3x4_grundy_zero",
+          "role": "warmup",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.NodeKayles3xN.exact_grid_3x18",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.NodeKayles3xN.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "node-kayles",
@@ -146,6 +188,20 @@
         "open_target": "Establish the exact minimum non-incidence rectangle cover number of PG(2, 4) with a verified cover witness and Lean 4 lower-bound proof."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.PG24NonIncidenceRectCover.pg24_cover_le_21",
+          "role": "warmup",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.PG24NonIncidenceRectCover.exact_cover_pg24",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.PG24NonIncidenceRectCover.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "projective-planes",
@@ -186,6 +242,20 @@
         "open_target": "Exhibit a shortest Res(XOR) refutation of PHP(4, 3) and prove in Lean 4 that no strictly shorter Res(XOR) refutation exists."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.ResXorPHP43.php_3_2_refutable",
+          "role": "warmup",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.ResXorPHP43.exact_min_res_xor_php_4_3",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.ResXorPHP43.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "proof-complexity",
@@ -231,6 +301,15 @@
         "open_target": "Compute and independently cross-check A395521(10) across all 11,716,571 connected 10-vertex graphs, or prove asymptotic bounds on a(n) / A001349(n)."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.SandpileDistinctGroupsN10.exact_sandpile_count_n10",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.SandpileDistinctGroupsN10.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "sandpile-groups",
@@ -281,6 +360,20 @@
         "open_target": "Certify exact a(41) (witness + UNSAT/formal upper bound) or prove a sharp general upper bound for prime moduli."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.SumFreePartitionZMod3.divisor_lift_bound",
+          "role": "warmup",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.SumFreePartitionZMod3.exact_a41",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.SumFreePartitionZMod3.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "schur-numbers",
@@ -326,6 +419,20 @@
         "open_target": "Determine exact z(12, 13; 3, 4) with a verified K_{3,4}-free witness matrix and an independently checkable upper-bound proof."
       },
       "lean_statement": "Statement.lean",
+      "lean_targets": [
+        {
+          "decl": "ComputationalFrontier.Zarankiewicz34.base_case_z_3_4",
+          "role": "warmup",
+          "holes": []
+        },
+        {
+          "decl": "ComputationalFrontier.Zarankiewicz34.exact_z_12_13_3_4",
+          "role": "exact",
+          "holes": [
+            "ComputationalFrontier.Zarankiewicz34.answer"
+          ]
+        }
+      ],
       "explore_script": "explore.py",
       "tags": [
         "zarankiewicz",

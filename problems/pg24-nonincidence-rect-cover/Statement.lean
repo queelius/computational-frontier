@@ -38,8 +38,12 @@ theorem pg24_cover_le_21 :
     ∃ C : List Rect21, IsNonIncidenceCover C ∧ C.length = 21 := by
   sorry
 
-/-- Open frontier target: determine the exact minimum non-incidence rectangle cover number of `PG(2, 4)`. -/
-theorem exact_cover_pg24 : ∃ k : Nat, IsExactCoverNumberPG24 k := by
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: the minimum non-incidence rectangle cover number of `PG(2, 4)` is `answer`. -/
+theorem exact_cover_pg24 : IsExactCoverNumberPG24 answer := by
   sorry
 
 end ComputationalFrontier.PG24NonIncidenceRectCover

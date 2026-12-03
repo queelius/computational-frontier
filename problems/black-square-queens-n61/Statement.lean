@@ -34,8 +34,25 @@ def ConjectureA61Ge48 : Prop :=
 def ConjectureA61Le47 : Prop :=
   ∀ Q : List (Fin 61 × Fin 61), ValidBlackQueens 61 Q → Q.length ≤ 47
 
-/-- Target skeleton: prove EITHER `ConjectureA61Ge48` OR `ConjectureA61Le47` (constructively resolving a(61)). -/
-theorem resolve_a61 : ConjectureA61Ge48 ∨ ConjectureA61Le47 := by
+/-- `k` is the exact maximum number of mutually non-attacking queens on the black squares of `n × n`. -/
+def IsMaxBlackQueens (n k : Nat) : Prop :=
+  (∃ Q : List (Fin n × Fin n), Q.length = k ∧ ValidBlackQueens n Q) ∧
+  (∀ Q : List (Fin n × Fin n), ValidBlackQueens n Q → Q.length ≤ k)
+
+/-- Bound target (positive branch): a 48-queen black-square placement on 61×61 exists. -/
+theorem a61_ge_48 : ConjectureA61Ge48 := by
+  sorry
+
+/-- Bound target (negative branch): no valid black-square placement on 61×61 exceeds 47 queens. -/
+theorem a61_le_47 : ConjectureA61Le47 := by
+  sorry
+
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: `a(61) = answer`. -/
+theorem exact_a61 : IsMaxBlackQueens 61 answer := by
   sorry
 
 end ComputationalFrontier.BlackSquareQueensN61

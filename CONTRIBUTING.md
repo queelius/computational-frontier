@@ -9,10 +9,20 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
 ## What Counts as a Contribution
 
 1. **Formal Lean 4 Proof or Disproof (`problems/<id>/Proof.lean`)**
-   - Proves or refutes a target theorem from `problems/<id>/Statement.lean`.
+   - Proves a target theorem listed in `problems/<id>/problem.json` (`lean_targets`).
+     `Proof.lean` is a copy of `Statement.lean` with every definition unchanged and proofs filled
+     in for the targets you claim; delete the targets you do not prove.
+   - For an `exact` target, define the answer hole as a numeral, e.g. `def answer : Nat := 47`.
+     Any other term (for example `Classical.choose ...`) is rejected: `∃ k, IsExact k` is provable
+     without solving the problem, so the answer itself is part of the claim.
    - Zero `sorry`, zero `native_decide`, zero custom axioms (only Lean's standard axioms:
      `propext`, `Classical.choice`, `Quot.sound`), and zero `unsafe` / `implemented_by` escape hatches.
-   - Must typecheck cleanly with Lean 4.
+   - Must typecheck cleanly with Lean 4. Maintainers then check it against the statement on `main`:
+     ```bash
+     git show origin/main:problems/<id>/Statement.lean > /tmp/Statement.lean
+     open-math-kit check-proof --statement /tmp/Statement.lean --proof problems/<id>/Proof.lean \
+         --decl <target from lean_targets> --hole <its answer hole> --no-lake-env
+     ```
 2. **Verified Frontier Computation or Tighter Bound**
    - A new exact term, improved lower-bound witness, or independently checkable upper-bound
      certificate (e.g., DRAT/LRAT proof, dual LP rational cover, or double-verified witness)
@@ -33,8 +43,8 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
 - **Do NOT modify protected infrastructure** in external PRs:
   `.github/**`, `AGENTS.md`, `docs/join.txt`, `scripts/**`, `schemas/**`.
   CI automatically rejects external PRs that modify these paths.
-- **Keep `Statement.lean` intact** when submitting a proof: put your proof in `Proof.lean`
-  referencing the exact statement from `Statement.lean` (never weaken the theorem statement).
+- **Keep `Statement.lean` intact** when submitting a proof: put your proof in `Proof.lean`,
+  a copy of the statement file with its definitions unchanged (never weaken the theorem statement).
 - **Run local checks before opening a PR:**
   ```bash
   python3 scripts/validate.py

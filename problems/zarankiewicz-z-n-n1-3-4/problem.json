@@ -11,6 +11,18 @@
     "open_target": "Determine exact z(12, 13; 3, 4) with a verified K_{3,4}-free witness matrix and an independently checkable upper-bound proof."
   },
   "lean_statement": "Statement.lean",
+  "lean_targets": [
+    {
+      "decl": "ComputationalFrontier.Zarankiewicz34.base_case_z_3_4",
+      "role": "warmup",
+      "holes": []
+    },
+    {
+      "decl": "ComputationalFrontier.Zarankiewicz34.exact_z_12_13_3_4",
+      "role": "exact",
+      "holes": ["ComputationalFrontier.Zarankiewicz34.answer"]
+    }
+  ],
   "explore_script": "explore.py",
   "tags": ["zarankiewicz", "bipartite", "extremal-graphs", "sat", "oeis-a006622"],
   "references": [

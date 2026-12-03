@@ -66,10 +66,15 @@ def groupSignature {m : Nat} (d : Fin m → Nat) : List Nat :=
 def RealizedSandpileGroup (m : Nat) (sig : List Nat) : Prop :=
   ∃ (G : FinGraph (m + 1)) (d : Fin m → Nat), HasSNF G d ∧ groupSignature d = sig
 
-/-- Open frontier target: determine the exact count `A395521(10)` of distinct realized
-    sandpile group signatures on 10-vertex connected graphs. -/
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: exactly `answer` distinct sandpile groups (`A395521(10)`) are realized
+    by connected graphs on 10 vertices. (`HasSNF` forces connectivity: a disconnected graph has a
+    singular reduced Laplacian, so no positive invariant factors exist.) -/
 theorem exact_sandpile_count_n10 :
-    ∃ (S : List (List Nat)), S.Nodup ∧
+    ∃ (S : List (List Nat)), S.Nodup ∧ S.length = answer ∧
       ∀ sig : List Nat, sig ∈ S ↔ RealizedSandpileGroup 9 sig := by
   sorry
 
