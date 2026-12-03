@@ -231,3 +231,10 @@ def test_find_lean_uses_the_pinned_toolchain() -> None:
     version = pinned.rsplit(":", 1)[-1].lstrip("v")
     out = subprocess.run([LEAN, "--version"], capture_output=True, text=True, check=True).stdout
     assert f"version {version}" in out, (pinned, out)
+
+
+def test_toolchain_pin_must_be_an_official_lean_release() -> None:
+    assert validate.validate_toolchain_pin("leanprover/lean4:v4.16.0\n") == []
+    assert validate.validate_toolchain_pin("leanprover/lean4:v4.29.0-rc8\n") == []
+    for bad in ("someone/lean4:v4.16.0", "leanprover/lean4:nightly", "leanprover/lean4:v4.16.0\nextra", ""):
+        assert validate.validate_toolchain_pin(bad), bad

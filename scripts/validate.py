@@ -43,6 +43,8 @@ LEAN_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.lean$")
 # Fully qualified Lean declaration name; also guarantees safe interpolation into generated checks.
 LEAN_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)+$")
 VALID_TARGET_ROLES = {"exact", "bound", "warmup"}
+# elan accepts toolchains from any GitHub repository; only official Lean releases are allowed.
+TOOLCHAIN_PIN_RE = re.compile(r"^leanprover/lean4:v\d+\.\d+\.\d+(-rc\d+)?$")
 PY_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
 
 # Forbidden tokens in contributor Proof.lean (and any non-skeleton Lean file).
@@ -152,6 +154,14 @@ def validate_lean_targets(targets: Any) -> list[str]:
 
 
 TARGET_CHECK_SCRIPT = Path(__file__).resolve().parent / "TargetCheck.lean"
+
+
+def validate_toolchain_pin(text: str) -> list[str]:
+    """`lean-toolchain` must name one official Lean release (it decides what elan downloads)."""
+    pin = text.strip()
+    if "\n" in pin or not TOOLCHAIN_PIN_RE.match(pin):
+        return [f"lean-toolchain must be one line of the form leanprover/lean4:vX.Y.Z, got {pin!r}"]
+    return []
 
 
 def find_lean(root: Path) -> str | None:
@@ -402,6 +412,11 @@ def validate_repo(root: Path = REPO_ROOT, typecheck_lean: bool = False) -> list[
         errors.append("no problem directories found under problems/")
 
     seen_ids: set[str] = set()
+    pin_file = root / "lean-toolchain"
+    if pin_file.is_file():
+        errors.extend(validate_toolchain_pin(pin_file.read_text(encoding="utf-8")))
+    else:
+        errors.append("missing lean-toolchain")
     lean_bin = find_lean(root) if typecheck_lean else None
     if typecheck_lean and lean_bin is None:
         errors.append(

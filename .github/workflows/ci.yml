@@ -38,7 +38,7 @@ jobs:
           CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           echo "Changed files in external PR:"
           echo "$CHANGED"
-          FORBIDDEN=$(echo "$CHANGED" | grep -E '^(\.github/|AGENTS\.md$|docs/join\.txt$|scripts/|schemas/|LICENSE$|LICENSING\.md$|NOTICE$)' || true)
+          FORBIDDEN=$(echo "$CHANGED" | grep -E '^(\.github/|AGENTS\.md$|docs/join\.txt$|scripts/|schemas/|lean-toolchain$|LICENSE$|LICENSING\.md$|NOTICE$)' || true)
           if [ -n "$FORBIDDEN" ]; then
             echo "::error::External PRs must not modify protected infrastructure files:"
             echo "$FORBIDDEN"

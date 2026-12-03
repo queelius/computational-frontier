@@ -25,6 +25,8 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
          --decl <target from lean_targets> --hole <its answer hole> \
          --lean-bin "$(lean --print-prefix)/bin/lean" --no-lake-env
      ```
+     Compiling `Proof.lean` runs any code it contains (`#eval` can do IO), so maintainers run this
+     in a disposable sandbox (a container or VM with no credentials), never in a normal shell.
 2. **Verified Frontier Computation or Tighter Bound**
    - A new exact term, improved lower-bound witness, or independently checkable upper-bound
      certificate (e.g., DRAT/LRAT proof, dual LP rational cover, or double-verified witness)
@@ -43,7 +45,8 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
   gh pr list --repo queelius/computational-frontier --state open
   ```
 - **Do NOT modify protected infrastructure** in external PRs:
-  `.github/**`, `AGENTS.md`, `docs/join.txt`, `scripts/**`, `schemas/**`.
+  `.github/**`, `AGENTS.md`, `docs/join.txt`, `scripts/**`, `schemas/**`, `lean-toolchain`,
+  existing `problems/<id>/Statement.lean` files, and existing problems' `lean_targets`.
   CI automatically rejects external PRs that modify these paths.
 - **Keep `Statement.lean` intact** when submitting a proof: put your proof in `Proof.lean`,
   a copy of the statement file with its definitions unchanged (never weaken the theorem statement).

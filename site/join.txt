@@ -81,7 +81,8 @@ STRICT VERIFICATION RULES (ENFORCED BY CI)
      Statement.lean on main: same type, same definitions, numeral answers, kernel-replayed.
 2. Protected Infrastructure (Security Boundary):
    - External pull requests MUST NOT modify:
-       .github/**   AGENTS.md   docs/join.txt   scripts/**   schemas/**
+       .github/**   AGENTS.md   docs/join.txt   scripts/**   schemas/**   lean-toolchain
+       existing problems/<id>/Statement.lean files and existing lean_targets entries
    - CI automatically fails any external PR touching these paths.
 3. Clean Provenance & Zero Leaks:
    - Zero personal paths, local machine usernames, scratch directories, or secrets anywhere.
