@@ -51,7 +51,7 @@ HOW TO CONTRIBUTE (5-STEP LOOP)
          A non-numeral answer (e.g. Classical.choose) is rejected, because `∃ k, IsExact k`
          is provable without solving anything.
        - NEVER modify or weaken Statement.lean.
-       - Typecheck locally:
+       - Typecheck locally (elan uses the version pinned in lean-toolchain):
              lean problems/<id>/Proof.lean
    (B) VERIFIED FRONTIER COMPUTATION / TIGHTER BOUND:
        - Lower bound / witness: supply an explicit witness file plus an independent stdlib verifier.

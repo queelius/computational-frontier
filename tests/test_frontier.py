@@ -108,7 +108,7 @@ def test_explore_scripts_run_cleanly(script_path: Path) -> None:
     assert proc.returncode == 0, f"{script_path} failed:\n{proc.stdout}\n{proc.stderr}"
 
 
-@pytest.mark.skipif(shutil.which("lean") is None, reason="lean binary not installed")
+@pytest.mark.skipif(validate.find_lean(REPO_ROOT) is None, reason="pinned Lean toolchain not installed")
 @pytest.mark.parametrize(
     "lean_path",
     sorted((REPO_ROOT / "problems").glob("*/Statement.lean")),
@@ -116,7 +116,7 @@ def test_explore_scripts_run_cleanly(script_path: Path) -> None:
 )
 def test_lean_skeletons_typecheck(lean_path: Path) -> None:
     proc = subprocess.run(
-        ["lean", str(lean_path)],
+        [validate.find_lean(REPO_ROOT), str(lean_path)],
         capture_output=True,
         text=True,
         timeout=60,
@@ -131,7 +131,8 @@ def test_lean_skeletons_typecheck(lean_path: Path) -> None:
 # "determine the value" target must be stated against a numeral answer hole.
 # ---------------------------------------------------------------------------
 
-needs_lean = pytest.mark.skipif(shutil.which("lean") is None, reason="lean binary not installed")
+LEAN = validate.find_lean(REPO_ROOT)
+needs_lean = pytest.mark.skipif(LEAN is None, reason="pinned Lean toolchain not installed")
 
 
 def _problem(pid: str) -> dict:
@@ -171,7 +172,7 @@ def test_every_problem_has_an_exact_target_with_a_hole() -> None:
 def test_lean_targets_resolve_in_every_statement() -> None:
     for p in build_site.load_problems(REPO_ROOT):
         stmt = REPO_ROOT / "problems" / p["id"] / p["lean_statement"]
-        errs = validate.check_lean_targets(stmt, p["lean_targets"], shutil.which("lean"))
+        errs = validate.check_lean_targets(stmt, p["lean_targets"], LEAN)
         assert errs == [], (p["id"], errs)
 
 
@@ -187,7 +188,7 @@ def test_lean_target_check_flags_exact_target_that_ignores_its_hole(tmp_path: Pa
         encoding="utf-8",
     )
     targets = [{"decl": "T.exact_v", "role": "exact", "holes": ["T.answer"]}]
-    errs = validate.check_lean_targets(stmt, targets, shutil.which("lean"))
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
     assert any("does not mention" in e for e in errs), errs
 
 
@@ -196,6 +197,37 @@ def test_lean_target_check_flags_missing_target_and_non_nat_hole(tmp_path: Path)
     stmt = tmp_path / "Statement.lean"
     stmt.write_text("namespace T\ndef answer : Bool := sorry\nend T\n", encoding="utf-8")
     targets = [{"decl": "T.nope", "role": "exact", "holes": ["T.answer"]}]
-    errs = validate.check_lean_targets(stmt, targets, shutil.which("lean"))
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
     joined = "\n".join(errs)
     assert "T.nope" in joined and "T.answer" in joined, errs
+
+
+@needs_lean
+def test_lean_target_check_cannot_be_silenced_by_the_statement(tmp_path: Path) -> None:
+    # Commands in the statement (here `#exit`) must not be able to skip the target checks.
+    stmt = tmp_path / "Statement.lean"
+    stmt.write_text("namespace T\ndef answer : Nat := sorry\nend T\n#exit\n", encoding="utf-8")
+    targets = [{"decl": "T.exact_v", "role": "exact", "holes": ["T.answer"]}]
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
+    assert any("T.exact_v" in e for e in errs), errs
+
+    stmt.write_text(
+        'namespace T\ndef answer : Nat := sorry\nend T\nmacro "#eval" "show" t:term "from" e:term : command => `(#check 0)\n',
+        encoding="utf-8",
+    )
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
+    assert any("T.exact_v" in e for e in errs), errs
+
+
+def test_lean_mode_fails_closed_without_lean(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(validate, "find_lean", lambda root: None)
+    errs = validate.validate_repo(REPO_ROOT, typecheck_lean=True)
+    assert any("Lean" in e and "lean-toolchain" in e for e in errs), errs
+
+
+@needs_lean
+def test_find_lean_uses_the_pinned_toolchain() -> None:
+    pinned = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    version = pinned.rsplit(":", 1)[-1].lstrip("v")
+    out = subprocess.run([LEAN, "--version"], capture_output=True, text=True, check=True).stdout
+    assert f"version {version}" in out, (pinned, out)

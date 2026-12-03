@@ -17,11 +17,13 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
      without solving the problem, so the answer itself is part of the claim.
    - Zero `sorry`, zero `native_decide`, zero custom axioms (only Lean's standard axioms:
      `propext`, `Classical.choice`, `Quot.sound`), and zero `unsafe` / `implemented_by` escape hatches.
-   - Must typecheck cleanly with Lean 4. Maintainers then check it against the statement on `main`:
+   - Must typecheck cleanly with the Lean version pinned in `lean-toolchain` (elan picks it up
+     automatically inside the repository). Maintainers then check it against the statement on `main`:
      ```bash
      git show origin/main:problems/<id>/Statement.lean > /tmp/Statement.lean
      open-math-kit check-proof --statement /tmp/Statement.lean --proof problems/<id>/Proof.lean \
-         --decl <target from lean_targets> --hole <its answer hole> --no-lake-env
+         --decl <target from lean_targets> --hole <its answer hole> \
+         --lean-bin "$(lean --print-prefix)/bin/lean" --no-lake-env
      ```
 2. **Verified Frontier Computation or Tighter Bound**
    - A new exact term, improved lower-bound witness, or independently checkable upper-bound

@@ -151,57 +151,63 @@ def validate_lean_targets(targets: Any) -> list[str]:
     return errors
 
 
-def lean_target_check_source(statement_text: str, targets: list[dict[str, Any]]) -> str:
-    """Lean source that re-elaborates a statement and checks its declared targets.
+TARGET_CHECK_SCRIPT = Path(__file__).resolve().parent / "TargetCheck.lean"
 
-    Each target must be a theorem; each hole must be a `Nat`-valued definition that
-    the target's type refers to. Names come from validated metadata (LEAN_NAME_RE).
+
+def find_lean(root: Path) -> str | None:
+    """Path of the `lean` binary for the toolchain pinned in `root/lean-toolchain`.
+
+    With elan, `lean` is a proxy that picks a toolchain from the working directory.
+    Checks run in temporary directories outside the repository, where the proxy would
+    use elan's default toolchain, so ask it for the pinned toolchain's prefix from the
+    repository root and use that binary directly. Returns None if Lean is not installed.
     """
-    lines = ["import Lean", statement_text.rstrip(), "", "open Lean"]
-    for t in targets:
-        decl = t["decl"]
-        lines += [
-            "",
-            "#eval show CoreM Unit from do",
-            "  let env ← getEnv",
-            f"  match env.find? `{decl} with",
-            "  | some (.thmInfo tv) =>",
-        ]
-        for h in t["holes"]:
-            lines += [
-                f"    unless tv.type.getUsedConstants.contains `{h} do",
-                f'      throwError "target {decl} does not mention its answer hole {h}"',
-            ]
-        lines += [
-            "    pure ()",
-            f'  | some _ => throwError "target {decl} is not a theorem"',
-            f'  | none => throwError "target {decl} is not declared in the statement"',
-        ]
-    # One #eval per hole, so each problem is reported even if a target check fails.
-    for h in sorted({h for t in targets for h in t["holes"]}):
-        lines += [
-            "",
-            "#eval show CoreM Unit from do",
-            f"  match (← getEnv).find? `{h} with",
-            "  | some (.defnInfo dv) =>",
-            "    unless dv.type == mkConst ``Nat do",
-            f'      throwError "answer hole {h} must be a definition of type Nat"',
-            f'  | _ => throwError "answer hole {h} must be a definition of type Nat"',
-        ]
-    return "\n".join(lines) + "\n"
+    proxy = shutil.which("lean")
+    if proxy is None:
+        return None
+    proc = subprocess.run(
+        [proxy, "--print-prefix"], cwd=root, capture_output=True, text=True, check=False
+    )
+    if proc.returncode != 0:
+        return None
+    lean = Path(proc.stdout.strip()) / "bin" / "lean"
+    return str(lean) if lean.is_file() else None
 
 
 def check_lean_targets(statement: Path, targets: list[dict[str, Any]], lean_bin: str) -> list[str]:
-    """Elaborate `statement` with Lean and verify its `lean_targets`; return errors."""
-    source = lean_target_check_source(statement.read_text(encoding="utf-8"), targets)
+    """Verify a statement's `lean_targets` with Lean; return errors.
+
+    The statement is compiled to an .olean in one process. A second process
+    (scripts/TargetCheck.lean) imports it as data and checks that each target is a
+    theorem whose type uses its answer holes, and that each hole is a `Nat`
+    definition. Commands in the statement (`#exit`, macros) cannot skip the checks.
+    This catches mistakes in statements; it does not judge whether a target is
+    mathematically meaningful, which is for review.
+    """
     with tempfile.TemporaryDirectory(prefix="cf-targets-") as tmp:
-        check = Path(tmp) / "TargetCheck.lean"
-        check.write_text(source, encoding="utf-8")
-        proc = subprocess.run([lean_bin, str(check)], capture_output=True, text=True, check=False)
-    if proc.returncode == 0:
-        return []
-    msgs = [ln for ln in (proc.stdout + proc.stderr).splitlines() if "error" in ln]
-    return [f"{statement}: lean_targets check failed: {m}" for m in (msgs or [proc.stderr.strip()])]
+        src, build = Path(tmp) / "src", Path(tmp) / "build"
+        src.mkdir()
+        build.mkdir()
+        shutil.copyfile(statement, src / "Statement.lean")
+        olean = build / "Statement.olean"
+        comp = subprocess.run(
+            [lean_bin, "-o", str(olean), "Statement.lean"],
+            cwd=src, capture_output=True, text=True, check=False,
+        )
+        if comp.returncode != 0 or not olean.is_file():
+            return [f"{statement}: does not compile for the lean_targets check:\n{comp.stdout}{comp.stderr}".strip()]
+        spec = json.dumps([{"decl": t["decl"], "holes": t["holes"]} for t in targets])
+        proc = subprocess.run(
+            [lean_bin, "--run", str(TARGET_CHECK_SCRIPT), str(build), "Statement", spec],
+            capture_output=True, text=True, check=False,
+        )
+    try:
+        errs = json.loads(proc.stdout.strip().splitlines()[-1]) if proc.stdout.strip() else None
+    except json.JSONDecodeError:
+        errs = None
+    if not isinstance(errs, list) or (proc.returncode == 0) != (errs == []):
+        return [f"{statement}: lean_targets check did not run cleanly (exit {proc.returncode}): {proc.stderr.strip()}"]
+    return [f"{statement}: lean_targets: {e}" for e in errs]
 
 
 def validate_problem_data(data: Any, expected_id: str) -> list[str]:
@@ -396,7 +402,12 @@ def validate_repo(root: Path = REPO_ROOT, typecheck_lean: bool = False) -> list[
         errors.append("no problem directories found under problems/")
 
     seen_ids: set[str] = set()
-    lean_bin = shutil.which("lean") if typecheck_lean else None
+    lean_bin = find_lean(root) if typecheck_lean else None
+    if typecheck_lean and lean_bin is None:
+        errors.append(
+            "--lean was requested but no Lean toolchain was found; install elan, which "
+            "reads lean-toolchain (https://github.com/leanprover/elan)"
+        )
 
     for pdir in problem_dirs:
         pjson = pdir / "problem.json"

@@ -46,6 +46,41 @@ jobs:
           fi
           echo "OK: no protected files modified by external PR."
 
+      - name: Reject external PRs that change existing statements or their targets
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$PR_AUTHOR" = "queelius" ]; then
+            echo "Owner internal PR; statement check bypassed."
+            exit 0
+          fi
+          # New problems may add a Statement.lean; existing ones are what proofs are checked against.
+          CHANGED=$(git diff --name-only --diff-filter=MDR "$BASE_SHA" "$HEAD_SHA" -- 'problems/*/Statement.lean')
+          if [ -n "$CHANGED" ]; then
+            echo "::error::External PRs must not modify existing Statement.lean files:"
+            echo "$CHANGED"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
+          def targets(rev, path):
+              blob = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
+              return json.loads(blob.stdout).get("lean_targets") if blob.returncode == 0 else None
+          paths = subprocess.run(["git", "ls-tree", "-r", "--name-only", base, "--", "problems/"],
+                                 capture_output=True, text=True, check=True).stdout.split()
+          bad = [p for p in paths if p.endswith("/problem.json") and targets(base, p) != targets(head, p)]
+          if bad:
+              print("::error::External PRs must not change lean_targets of existing problems:", *bad)
+              raise SystemExit(1)
+          print("OK: existing statements and lean_targets unchanged.")
+          PY
+
   validate-and-test:
     name: Validate Schema, Proof Hygiene, Site Sync & Tests
     runs-on: ubuntu-latest
@@ -61,10 +96,10 @@ jobs:
       - name: Install pytest
         run: python3 -m pip install --no-cache-dir pytest
 
-      - name: Install Lean 4.16.0 via elan
+      - name: Install the Lean toolchain pinned in lean-toolchain (via elan)
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain leanprover/lean4:v4.16.0
+            | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Validate problems, Lean statements and targets, hygiene, and privacy rules
