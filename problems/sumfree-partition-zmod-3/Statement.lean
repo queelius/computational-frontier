@@ -36,8 +36,12 @@ theorem divisor_lift_bound (n d k : Nat) (hd : 0 < d) (hdvd : d ∣ n)
     (h : Attainable d k) : Attainable n ((n / d) * k) := by
   sorry
 
-/-- Open frontier target: determine the exact value `a(41) = A396816(41)` for prime modulus 41. -/
-theorem exact_a41 : ∃ k : Nat, IsExactMax 41 k := by
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: `a(41) = A396816(41) = answer`. -/
+theorem exact_a41 : IsExactMax 41 answer := by
   sorry
 
 end ComputationalFrontier.SumFreePartitionZMod3

@@ -11,6 +11,18 @@
     "open_target": "Exhibit a shortest Res(XOR) refutation of PHP(4, 3) and prove in Lean 4 that no strictly shorter Res(XOR) refutation exists."
   },
   "lean_statement": "Statement.lean",
+  "lean_targets": [
+    {
+      "decl": "ComputationalFrontier.ResXorPHP43.php_3_2_refutable",
+      "role": "warmup",
+      "holes": []
+    },
+    {
+      "decl": "ComputationalFrontier.ResXorPHP43.exact_min_res_xor_php_4_3",
+      "role": "exact",
+      "holes": ["ComputationalFrontier.ResXorPHP43.answer"]
+    }
+  ],
   "explore_script": "explore.py",
   "tags": ["proof-complexity", "res-xor", "pigeonhole", "lean4", "pequalnp"],
   "references": [

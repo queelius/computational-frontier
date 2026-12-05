@@ -11,6 +11,18 @@
     "open_target": "Certify exact a(41) (witness + UNSAT/formal upper bound) or prove a sharp general upper bound for prime moduli."
   },
   "lean_statement": "Statement.lean",
+  "lean_targets": [
+    {
+      "decl": "ComputationalFrontier.SumFreePartitionZMod3.divisor_lift_bound",
+      "role": "warmup",
+      "holes": []
+    },
+    {
+      "decl": "ComputationalFrontier.SumFreePartitionZMod3.exact_a41",
+      "role": "exact",
+      "holes": ["ComputationalFrontier.SumFreePartitionZMod3.answer"]
+    }
+  ],
   "explore_script": "explore.py",
   "tags": ["schur-numbers", "sum-free", "cyclic-groups", "sat", "oeis-a396816"],
   "references": [

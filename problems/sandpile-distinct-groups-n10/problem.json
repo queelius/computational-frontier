@@ -11,6 +11,13 @@
     "open_target": "Compute and independently cross-check A395521(10) across all 11,716,571 connected 10-vertex graphs, or prove asymptotic bounds on a(n) / A001349(n)."
   },
   "lean_statement": "Statement.lean",
+  "lean_targets": [
+    {
+      "decl": "ComputationalFrontier.SandpileDistinctGroupsN10.exact_sandpile_count_n10",
+      "role": "exact",
+      "holes": ["ComputationalFrontier.SandpileDistinctGroupsN10.answer"]
+    }
+  ],
   "explore_script": "explore.py",
   "tags": ["sandpile-groups", "critical-groups", "smith-normal-form", "oeis-a395521", "zenodo"],
   "references": [

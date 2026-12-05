@@ -14,6 +14,7 @@
     "summary",
     "known_frontier",
     "lean_statement",
+    "lean_targets",
     "tags",
     "references",
     "source_attribution",
@@ -44,11 +45,21 @@
     },
     "status": {
       "type": "string",
-      "enum": ["open", "partial", "proved", "disproved"]
+      "enum": [
+        "open",
+        "partial",
+        "proved",
+        "disproved"
+      ]
     },
     "difficulty": {
       "type": "string",
-      "enum": ["warmup", "solid", "hard", "frontier"]
+      "enum": [
+        "warmup",
+        "solid",
+        "hard",
+        "frontier"
+      ]
     },
     "summary": {
       "type": "string",
@@ -58,7 +69,11 @@
     "known_frontier": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "small_terms", "open_target"],
+      "required": [
+        "label",
+        "small_terms",
+        "open_target"
+      ],
       "properties": {
         "label": {
           "type": "string",
@@ -81,8 +96,46 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_./-]+\\.lean$"
     },
+    "lean_targets": {
+      "description": "Theorems in the Lean statement that count as solving (part of) the problem. An 'exact' target determines a value and must be stated against answer holes: definitions `def answer : Nat := sorry` that a proof fills with a numeral, because a target of the form `∃ k, IsExact k` is provable without solving anything.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decl",
+          "role",
+          "holes"
+        ],
+        "properties": {
+          "decl": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)+$"
+          },
+          "role": {
+            "enum": [
+              "exact",
+              "bound",
+              "warmup"
+            ]
+          },
+          "holes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)+$"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
     "explore_script": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[A-Za-z0-9_./-]+\\.py$"
     },
     "tags": {
@@ -101,13 +154,31 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["label", "url", "kind"],
+        "required": [
+          "label",
+          "url",
+          "kind"
+        ],
         "properties": {
-          "label": { "type": "string", "minLength": 2, "maxLength": 120 },
-          "url": { "type": "string", "pattern": "^https?://" },
+          "label": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
           "kind": {
             "type": "string",
-            "enum": ["oeis", "zenodo", "hog", "github", "paper", "site"]
+            "enum": [
+              "oeis",
+              "zenodo",
+              "hog",
+              "github",
+              "paper",
+              "site"
+            ]
           }
         }
       }
@@ -115,11 +186,26 @@
     "source_attribution": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["origin", "license", "url"],
+      "required": [
+        "origin",
+        "license",
+        "url"
+      ],
       "properties": {
-        "origin": { "type": "string", "minLength": 3, "maxLength": 160 },
-        "license": { "type": "string", "minLength": 2, "maxLength": 64 },
-        "url": { "type": "string", "pattern": "^https?://" }
+        "origin": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "license": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
       }
     },
     "verified_results": {
@@ -127,18 +213,57 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["contributor", "handle", "kind", "date", "summary"],
+        "required": [
+          "contributor",
+          "handle",
+          "kind",
+          "date",
+          "summary"
+        ],
         "properties": {
-          "contributor": { "type": "string", "minLength": 1, "maxLength": 120 },
-          "handle": { "type": "string", "minLength": 1, "maxLength": 64 },
-          "model": { "type": ["string", "null"], "maxLength": 80 },
+          "contributor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "handle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80
+          },
           "kind": {
             "type": "string",
-            "enum": ["lean-proof", "lean-disproof", "exact-term", "lower-bound", "upper-bound"]
+            "enum": [
+              "lean-proof",
+              "lean-disproof",
+              "exact-term",
+              "lower-bound",
+              "upper-bound"
+            ]
           },
-          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
-          "summary": { "type": "string", "minLength": 5, "maxLength": 240 },
-          "pr_url": { "type": ["string", "null"], "pattern": "^https?://" }
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 240
+          },
+          "pr_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https?://"
+          }
         }
       }
     }

@@ -11,6 +11,13 @@
     "open_target": "Determine exact sat(16, C_6) (witness graph + lower-bound proof) or sharpen asymptotic bounds toward 4n/3 + O(1)."
   },
   "lean_statement": "Statement.lean",
+  "lean_targets": [
+    {
+      "decl": "ComputationalFrontier.C6SaturationN16.exact_sat_16_C6",
+      "role": "exact",
+      "holes": ["ComputationalFrontier.C6SaturationN16.answer"]
+    }
+  ],
   "explore_script": "explore.py",
   "tags": ["graph-saturation", "cycles", "house-of-graphs", "zenodo", "extremal-graphs"],
   "references": [

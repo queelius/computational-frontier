@@ -108,7 +108,7 @@ def test_explore_scripts_run_cleanly(script_path: Path) -> None:
     assert proc.returncode == 0, f"{script_path} failed:\n{proc.stdout}\n{proc.stderr}"
 
 
-@pytest.mark.skipif(shutil.which("lean") is None, reason="lean binary not installed")
+@pytest.mark.skipif(validate.find_lean(REPO_ROOT) is None, reason="pinned Lean toolchain not installed")
 @pytest.mark.parametrize(
     "lean_path",
     sorted((REPO_ROOT / "problems").glob("*/Statement.lean")),
@@ -116,10 +116,125 @@ def test_explore_scripts_run_cleanly(script_path: Path) -> None:
 )
 def test_lean_skeletons_typecheck(lean_path: Path) -> None:
     proc = subprocess.run(
-        ["lean", str(lean_path)],
+        [validate.find_lean(REPO_ROOT), str(lean_path)],
         capture_output=True,
         text=True,
         timeout=60,
         check=False,
     )
     assert proc.returncode == 0, f"Lean failed on {lean_path}:\n{proc.stdout}\n{proc.stderr}"
+
+
+# ---------------------------------------------------------------------------
+# Formal targets must not be provable without solving the problem.
+# A target like `∃ k, IsExact n k` is provable classically for any n, so every
+# "determine the value" target must be stated against a numeral answer hole.
+# ---------------------------------------------------------------------------
+
+LEAN = validate.find_lean(REPO_ROOT)
+needs_lean = pytest.mark.skipif(LEAN is None, reason="pinned Lean toolchain not installed")
+
+
+def _problem(pid: str) -> dict:
+    return json.loads((REPO_ROOT / "problems" / pid / "problem.json").read_text(encoding="utf-8"))
+
+
+def test_lean_targets_are_required() -> None:
+    data = _problem("sumfree-partition-zmod-3")
+    del data["lean_targets"]
+    errs = validate.validate_problem_data(data, "sumfree-partition-zmod-3")
+    assert any("lean_targets" in e for e in errs), errs
+
+
+def test_exact_target_without_answer_hole_is_rejected() -> None:
+    data = _problem("sumfree-partition-zmod-3")
+    exact = next(t for t in data["lean_targets"] if t["role"] == "exact")
+    exact["holes"] = []
+    errs = validate.validate_problem_data(data, "sumfree-partition-zmod-3")
+    assert any("hole" in e for e in errs), errs
+
+
+def test_problem_needs_a_target_beyond_warmups() -> None:
+    data = _problem("sumfree-partition-zmod-3")
+    data["lean_targets"] = [t for t in data["lean_targets"] if t["role"] == "warmup"]
+    errs = validate.validate_problem_data(data, "sumfree-partition-zmod-3")
+    assert any("warmup" in e for e in errs), errs
+
+
+def test_every_problem_has_an_exact_target_with_a_hole() -> None:
+    for p in build_site.load_problems(REPO_ROOT):
+        exact = [t for t in p["lean_targets"] if t["role"] == "exact"]
+        assert exact, f"{p['id']} has no exact target"
+        assert all(t["holes"] for t in exact), p["id"]
+
+
+@needs_lean
+def test_lean_targets_resolve_in_every_statement() -> None:
+    for p in build_site.load_problems(REPO_ROOT):
+        stmt = REPO_ROOT / "problems" / p["id"] / p["lean_statement"]
+        errs = validate.check_lean_targets(stmt, p["lean_targets"], LEAN)
+        assert errs == [], (p["id"], errs)
+
+
+@needs_lean
+def test_lean_target_check_flags_exact_target_that_ignores_its_hole(tmp_path: Path) -> None:
+    stmt = tmp_path / "Statement.lean"
+    stmt.write_text(
+        "namespace T\n"
+        "def answer : Nat := sorry\n"
+        "def IsMax (k : Nat) : Prop := k < 5 ∧ ∀ n, n < 5 → n ≤ k\n"
+        "theorem exact_v : ∃ k : Nat, IsMax k := by sorry\n"
+        "end T\n",
+        encoding="utf-8",
+    )
+    targets = [{"decl": "T.exact_v", "role": "exact", "holes": ["T.answer"]}]
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
+    assert any("does not mention" in e for e in errs), errs
+
+
+@needs_lean
+def test_lean_target_check_flags_missing_target_and_non_nat_hole(tmp_path: Path) -> None:
+    stmt = tmp_path / "Statement.lean"
+    stmt.write_text("namespace T\ndef answer : Bool := sorry\nend T\n", encoding="utf-8")
+    targets = [{"decl": "T.nope", "role": "exact", "holes": ["T.answer"]}]
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
+    joined = "\n".join(errs)
+    assert "T.nope" in joined and "T.answer" in joined, errs
+
+
+@needs_lean
+def test_lean_target_check_cannot_be_silenced_by_the_statement(tmp_path: Path) -> None:
+    # Commands in the statement (here `#exit`) must not be able to skip the target checks.
+    stmt = tmp_path / "Statement.lean"
+    stmt.write_text("namespace T\ndef answer : Nat := sorry\nend T\n#exit\n", encoding="utf-8")
+    targets = [{"decl": "T.exact_v", "role": "exact", "holes": ["T.answer"]}]
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
+    assert any("T.exact_v" in e for e in errs), errs
+
+    stmt.write_text(
+        'namespace T\ndef answer : Nat := sorry\nend T\nmacro "#eval" "show" t:term "from" e:term : command => `(#check 0)\n',
+        encoding="utf-8",
+    )
+    errs = validate.check_lean_targets(stmt, targets, LEAN)
+    assert any("T.exact_v" in e for e in errs), errs
+
+
+def test_lean_mode_fails_closed_without_lean(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(validate, "find_lean", lambda root: None)
+    errs = validate.validate_repo(REPO_ROOT, typecheck_lean=True)
+    assert any("Lean" in e and "lean-toolchain" in e for e in errs), errs
+
+
+@needs_lean
+def test_find_lean_uses_the_pinned_toolchain() -> None:
+    pinned = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    version = pinned.rsplit(":", 1)[-1].lstrip("v")
+    out = subprocess.run([LEAN, "--version"], capture_output=True, text=True, check=True).stdout
+    assert f"version {version}" in out, (pinned, out)
+
+
+def test_toolchain_pin_must_be_an_official_lean_release() -> None:
+    assert validate.validate_toolchain_pin("leanprover/lean4:v4.16.0\n") == []
+    assert validate.validate_toolchain_pin("leanprover/lean4:v4.29.0-rc8\n") == []
+    for bad in ("someone/lean4:v4.16.0", "leanprover/lean4:nightly", "leanprover/lean4:v4.16.0\nextra", ""):
+        assert validate.validate_toolchain_pin(bad), bad

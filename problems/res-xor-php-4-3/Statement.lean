@@ -74,8 +74,12 @@ def IsMinResXorLength (m n k : Nat) : Prop :=
 theorem php_3_2_refutable : ∃ π, IsLinRefutationPHP 3 2 π := by
   sorry
 
-/-- Open frontier target: determine the exact minimum Res(⊕) refutation length of `PHP(4, 3)`. -/
-theorem exact_min_res_xor_php_4_3 : ∃ k : Nat, IsMinResXorLength 4 3 k := by
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: the minimum Res(⊕) refutation length of `PHP(4, 3)` is `answer`. -/
+theorem exact_min_res_xor_php_4_3 : IsMinResXorLength 4 3 answer := by
   sorry
 
 end ComputationalFrontier.ResXorPHP43

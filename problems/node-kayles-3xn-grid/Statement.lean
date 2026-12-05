@@ -53,8 +53,13 @@ def grundy {n : Nat} (pos : Position n) : Nat :=
 theorem grid_3x4_grundy_zero : grundy (fullGrid 4) = 0 := by
   sorry
 
-/-- Open frontier target: determine the exact Sprague–Grundy value `a(18) = g(P_3 □ P_18)`. -/
-theorem exact_grid_3x18 : ∃ k : Nat, grundy (fullGrid 18) = k := by
+/-- The solver's answer. In `Proof.lean`, replace `sorry` with a numeral (for example `47`).
+    A proof that leaves this as `sorry`, or defines it by any non-numeral term, is rejected. -/
+def answer : Nat := sorry
+
+/-- Open frontier target: `a(18) = g(P_3 □ P_18) = answer`. (`native_decide` is not allowed;
+    evaluating `grundy` directly is exponential, so a proof needs a verified faster method.) -/
+theorem exact_grid_3x18 : grundy (fullGrid 18) = answer := by
   sorry
 
 end ComputationalFrontier.NodeKayles3xN

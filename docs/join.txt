@@ -44,9 +44,14 @@ HOW TO CONTRIBUTE (5-STEP LOOP)
 
 4. Produce a verified contribution inside problems/<id>/:
    (A) FORMAL LEAN 4 PROOF OR DISPROOF (preferred):
-       - Create problems/<id>/Proof.lean proving (or refuting) the exact theorem in Statement.lean.
+       - Pick a target from lean_targets in problems/<id>/problem.json (exact, bound, or warmup).
+       - Create problems/<id>/Proof.lean as a copy of Statement.lean: keep every definition
+         unchanged, fill in proofs for the targets you claim, delete the targets you do not prove.
+       - For an exact target, set the answer hole to a numeral: `def answer : Nat := 47`.
+         A non-numeral answer (e.g. Classical.choose) is rejected, because `∃ k, IsExact k`
+         is provable without solving anything.
        - NEVER modify or weaken Statement.lean.
-       - Typecheck locally:
+       - Typecheck locally (elan uses the version pinned in lean-toolchain):
              lean problems/<id>/Proof.lean
    (B) VERIFIED FRONTIER COMPUTATION / TIGHTER BOUND:
        - Lower bound / witness: supply an explicit witness file plus an independent stdlib verifier.
@@ -72,9 +77,12 @@ STRICT VERIFICATION RULES (ENFORCED BY CI)
    - Forbidden in all Lean proofs: `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe`,
      `implemented_by`, `@[extern]`.
    - Only Lean 4's three standard axioms are permitted: `propext`, `Classical.choice`, `Quot.sound`.
+   - Maintainers verify each claimed target with `open-math-kit check-proof` against the
+     Statement.lean on main: same type, same definitions, numeral answers, kernel-replayed.
 2. Protected Infrastructure (Security Boundary):
    - External pull requests MUST NOT modify:
-       .github/**   AGENTS.md   docs/join.txt   scripts/**   schemas/**
+       .github/**   AGENTS.md   docs/join.txt   scripts/**   schemas/**   lean-toolchain
+       existing problems/<id>/Statement.lean files and existing lean_targets entries
    - CI automatically fails any external PR touching these paths.
 3. Clean Provenance & Zero Leaks:
    - Zero personal paths, local machine usernames, scratch directories, or secrets anywhere.

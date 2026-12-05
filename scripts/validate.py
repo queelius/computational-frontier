@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,11 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 URL_RE = re.compile(r"^https?://\S+$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 LEAN_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.lean$")
+# Fully qualified Lean declaration name; also guarantees safe interpolation into generated checks.
+LEAN_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)+$")
+VALID_TARGET_ROLES = {"exact", "bound", "warmup"}
+# elan accepts toolchains from any GitHub repository; only official Lean releases are allowed.
+TOOLCHAIN_PIN_RE = re.compile(r"^leanprover/lean4:v\d+\.\d+\.\d+(-rc\d+)?$")
 PY_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
 
 # Forbidden tokens in contributor Proof.lean (and any non-skeleton Lean file).
@@ -108,6 +114,112 @@ def strip_lean_comments(src: str) -> str:
     return "".join(out)
 
 
+def validate_lean_targets(targets: Any) -> list[str]:
+    """Check `lean_targets` metadata: names, roles, and answer holes for exact targets."""
+    if targets is None:
+        return []  # reported as a missing required key
+    if not isinstance(targets, list) or not targets:
+        return ["lean_targets must be a non-empty list"]
+    errors: list[str] = []
+    seen: set[str] = set()
+    for idx, t in enumerate(targets):
+        where = f"lean_targets[{idx}]"
+        if not isinstance(t, dict) or set(t.keys()) != {"decl", "role", "holes"}:
+            errors.append(f"{where} must be an object with keys decl, role, holes")
+            continue
+        decl, role, holes = t["decl"], t["role"], t["holes"]
+        if not isinstance(decl, str) or not LEAN_NAME_RE.match(decl):
+            errors.append(f"{where}.decl must be a fully qualified Lean name, got {decl!r}")
+        elif decl in seen:
+            errors.append(f"{where}.decl {decl!r} is listed twice")
+        else:
+            seen.add(decl)
+        if role not in VALID_TARGET_ROLES:
+            errors.append(f"{where}.role must be one of {sorted(VALID_TARGET_ROLES)}, got {role!r}")
+        if not isinstance(holes, list) or any(
+            not isinstance(h, str) or not LEAN_NAME_RE.match(h) for h in holes
+        ):
+            errors.append(f"{where}.holes must be a list of fully qualified Lean names")
+            continue
+        if role == "exact" and not holes:
+            errors.append(
+                f"{where}: exact target {decl!r} needs an answer hole "
+                "(`def answer : Nat := sorry`); `∃ k, IsExact k` is provable without solving the problem"
+            )
+        if role != "exact" and holes:
+            errors.append(f"{where}: only exact targets take answer holes")
+    if all(isinstance(t, dict) and t.get("role") == "warmup" for t in targets):
+        errors.append("lean_targets needs at least one exact or bound target, not only warmup lemmas")
+    return errors
+
+
+TARGET_CHECK_SCRIPT = Path(__file__).resolve().parent / "TargetCheck.lean"
+
+
+def validate_toolchain_pin(text: str) -> list[str]:
+    """`lean-toolchain` must name one official Lean release (it decides what elan downloads)."""
+    pin = text.strip()
+    if "\n" in pin or not TOOLCHAIN_PIN_RE.match(pin):
+        return [f"lean-toolchain must be one line of the form leanprover/lean4:vX.Y.Z, got {pin!r}"]
+    return []
+
+
+def find_lean(root: Path) -> str | None:
+    """Path of the `lean` binary for the toolchain pinned in `root/lean-toolchain`.
+
+    With elan, `lean` is a proxy that picks a toolchain from the working directory.
+    Checks run in temporary directories outside the repository, where the proxy would
+    use elan's default toolchain, so ask it for the pinned toolchain's prefix from the
+    repository root and use that binary directly. Returns None if Lean is not installed.
+    """
+    proxy = shutil.which("lean")
+    if proxy is None:
+        return None
+    proc = subprocess.run(
+        [proxy, "--print-prefix"], cwd=root, capture_output=True, text=True, check=False
+    )
+    if proc.returncode != 0:
+        return None
+    lean = Path(proc.stdout.strip()) / "bin" / "lean"
+    return str(lean) if lean.is_file() else None
+
+
+def check_lean_targets(statement: Path, targets: list[dict[str, Any]], lean_bin: str) -> list[str]:
+    """Verify a statement's `lean_targets` with Lean; return errors.
+
+    The statement is compiled to an .olean in one process. A second process
+    (scripts/TargetCheck.lean) imports it as data and checks that each target is a
+    theorem whose type uses its answer holes, and that each hole is a `Nat`
+    definition. Commands in the statement (`#exit`, macros) cannot skip the checks.
+    This catches mistakes in statements; it does not judge whether a target is
+    mathematically meaningful, which is for review.
+    """
+    with tempfile.TemporaryDirectory(prefix="cf-targets-") as tmp:
+        src, build = Path(tmp) / "src", Path(tmp) / "build"
+        src.mkdir()
+        build.mkdir()
+        shutil.copyfile(statement, src / "Statement.lean")
+        olean = build / "Statement.olean"
+        comp = subprocess.run(
+            [lean_bin, "-o", str(olean), "Statement.lean"],
+            cwd=src, capture_output=True, text=True, check=False,
+        )
+        if comp.returncode != 0 or not olean.is_file():
+            return [f"{statement}: does not compile for the lean_targets check:\n{comp.stdout}{comp.stderr}".strip()]
+        spec = json.dumps([{"decl": t["decl"], "holes": t["holes"]} for t in targets])
+        proc = subprocess.run(
+            [lean_bin, "--run", str(TARGET_CHECK_SCRIPT), str(build), "Statement", spec],
+            capture_output=True, text=True, check=False,
+        )
+    try:
+        errs = json.loads(proc.stdout.strip().splitlines()[-1]) if proc.stdout.strip() else None
+    except json.JSONDecodeError:
+        errs = None
+    if not isinstance(errs, list) or (proc.returncode == 0) != (errs == []):
+        return [f"{statement}: lean_targets check did not run cleanly (exit {proc.returncode}): {proc.stderr.strip()}"]
+    return [f"{statement}: lean_targets: {e}" for e in errs]
+
+
 def validate_problem_data(data: Any, expected_id: str) -> list[str]:
     """Validate one parsed problem.json object against schemas/problem.schema.json rules."""
     errors: list[str] = []
@@ -123,6 +235,7 @@ def validate_problem_data(data: Any, expected_id: str) -> list[str]:
         "summary",
         "known_frontier",
         "lean_statement",
+        "lean_targets",
         "tags",
         "references",
         "source_attribution",
@@ -173,6 +286,8 @@ def validate_problem_data(data: Any, expected_id: str) -> list[str]:
     ls = data.get("lean_statement")
     if not isinstance(ls, str) or not LEAN_PATH_RE.match(ls):
         errors.append(f"invalid lean_statement path: {ls!r}")
+
+    errors.extend(validate_lean_targets(data.get("lean_targets")))
 
     es = data.get("explore_script")
     if es is not None and (not isinstance(es, str) or not PY_PATH_RE.match(es)):
@@ -297,7 +412,17 @@ def validate_repo(root: Path = REPO_ROOT, typecheck_lean: bool = False) -> list[
         errors.append("no problem directories found under problems/")
 
     seen_ids: set[str] = set()
-    lean_bin = shutil.which("lean") if typecheck_lean else None
+    pin_file = root / "lean-toolchain"
+    if pin_file.is_file():
+        errors.extend(validate_toolchain_pin(pin_file.read_text(encoding="utf-8")))
+    else:
+        errors.append("missing lean-toolchain")
+    lean_bin = find_lean(root) if typecheck_lean else None
+    if typecheck_lean and lean_bin is None:
+        errors.append(
+            "--lean was requested but no Lean toolchain was found; install elan, which "
+            "reads lean-toolchain (https://github.com/leanprover/elan)"
+        )
 
     for pdir in problem_dirs:
         pjson = pdir / "problem.json"
@@ -350,6 +475,16 @@ def validate_repo(root: Path = REPO_ROOT, typecheck_lean: bool = False) -> list[
                         f"{lean_file.relative_to(root)}: lean typecheck failed:\n"
                         f"{proc.stdout}{proc.stderr}".strip()
                     )
+
+        targets = data.get("lean_targets")
+        if (
+            typecheck_lean
+            and lean_bin
+            and stmt_path is not None
+            and stmt_path.is_file()
+            and not validate_lean_targets(targets)
+        ):
+            errors.extend(check_lean_targets(stmt_path, targets, lean_bin))
 
     errors.extend(check_privacy_and_secrets(root))
     return errors
