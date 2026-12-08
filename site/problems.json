@@ -460,6 +460,11 @@
           "label": "Mouhib (arXiv:2611.22205)",
           "url": "https://arxiv.org/abs/2611.22205",
           "kind": "arxiv"
+        },
+        {
+          "label": "Zenodo Archive v1.0.0 (DOI 10.5281/zenodo.24981035)",
+          "url": "https://doi.org/10.5281/zenodo.24981035",
+          "kind": "zenodo"
         }
       ],
       "source_attribution": {

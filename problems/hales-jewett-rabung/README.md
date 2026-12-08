@@ -47,4 +47,5 @@ python3 problems/hales-jewett-rabung/verify.py problems/hales-jewett-rabung/subm
 ## References
 
 - Y. Mouhib (2026), *More lower bounds for Hales–Jewett and van der Waerden numbers*, [`arXiv:2611.22205`](https://arxiv.org/abs/2611.22205).
+- A. R. Towell (2026), *Nine Verified Lower-Bound Improvements for Hales–Jewett Numbers via Generalized Rabung Colourings* (v1.0.0), Zenodo DOI [`10.5281/zenodo.24981035`](https://doi.org/10.5281/zenodo.24981035) (concept DOI [`10.5281/zenodo.24981034`](https://doi.org/10.5281/zenodo.24981034); indexed in [`queelius/research-records`](https://queelius.github.io/research-records/)).
 - J. R. Rabung (1979), *Some uses of the Euclidean algorithm in computing van der Waerden numbers*, Math. Comp. 33(145):289–299.
