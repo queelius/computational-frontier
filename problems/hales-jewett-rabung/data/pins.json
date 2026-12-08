@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned 19-row Table 1 baseline from Mouhib (arXiv:2611.22205v1).",
+  "files": {
+    "data/mouhib_2026_table1.json": "d35f442882f94750f5a28ddec7275b30a3541aa67df14843f93c2de57c2cf0e3"
+  }
+}

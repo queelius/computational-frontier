@@ -1,0 +1,50 @@
+{
+  "id": "hales-jewett-rabung",
+  "title": "Hales-Jewett Lower Bounds via Generalized Rabung Colourings (arXiv:2611.22205)",
+  "track": "mathematics",
+  "domain": "ramsey-theory",
+  "status": "partial",
+  "difficulty": "hard",
+  "summary": "Improve the Hales-Jewett lower bounds HJ(t, r) >= p + 1 and one-weight bracket ceilings kappa_ow(t, r) >= p - 1 from Table 1 of Mouhib (arXiv:2611.22205, Nov 2026) via explicit generalized Rabung certificates (p, g, S) verified exhaustively over every translate in F_p.",
+  "known_frontier": {
+    "label": "9 of 19 rows of arXiv:2611.22205 Table 1 improved: e.g. HJ(8,3)>=73328 (+10926), HJ(11,2)>=40232 (+8058)",
+    "small_terms": "Verified gains over arXiv:2611.22205: HJ(6,3)>=6692, HJ(6,4)>=31478, HJ(7,2)>=1368, HJ(7,3)>=22370, HJ(8,2)>=3362, HJ(8,3)>=73328, HJ(9,2)>=9222, HJ(10,2)>=19584, HJ(11,2)>=40232",
+    "open_target": "Exhibit a valid generalized Rabung certificate (p, g, S) pushing any (t, r) row strictly above its current best prime p (e.g., HJ(8,3) > 73328 or HJ(11,2) > 40232)."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "tier": "tier1-machine",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "metric": {
+      "name": "max_prime_hj_8_3",
+      "direction": "maximize",
+      "baseline": 62401,
+      "target": 73328
+    }
+  },
+  "tags": ["hales-jewett", "ramsey-theory", "power-residues", "certificates", "arxiv"],
+  "references": [
+    {
+      "label": "Mouhib (arXiv:2611.22205)",
+      "url": "https://arxiv.org/abs/2611.22205",
+      "kind": "arxiv"
+    }
+  ],
+  "source_attribution": {
+    "origin": "Y. Mouhib (arXiv:2611.22205, Nov 2026) & A. R. Towell verified extensions",
+    "license": "Apache-2.0 / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2611.22205"
+  },
+  "verified_results": [
+    {
+      "contributor": "Alexander Richard Towell",
+      "handle": "queelius",
+      "model": "Antigravity + 60-core C++20 bitset-prefix search",
+      "kind": "lower-bound",
+      "date": "2026-12-08",
+      "summary": "Improved 9 rows of arXiv:2611.22205 Table 1 (independently verified over 207,627 translates): HJ(8,3)>=73328 (+10926), HJ(11,2)>=40232 (+8058), HJ(10,2)>=19584 (+3922), HJ(7,3)>=22370 (+2526), HJ(9,2)>=9222 (+1938), HJ(6,3)>=6692 (+492), HJ(6,4)>=31478 (+8), HJ(7,2)>=1368 (+6), HJ(8,2)>=3362 (+2).",
+      "pr_url": null
+    }
+  ]
+}

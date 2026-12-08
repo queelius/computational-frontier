@@ -1,6 +1,7 @@
 {
   "id": "zarankiewicz-z-n-n1-3-4",
   "title": "Zarankiewicz Number z(12, 13; 3, 4) for K_{3,4}-Free Bipartite Graphs",
+  "track": "mathematics",
   "domain": "extremal-graph-theory",
   "status": "open",
   "difficulty": "frontier",
@@ -9,6 +10,10 @@
     "label": "Exact through n = 11: z(11,12;3,4)=84 (A006622(11)=85)",
     "small_terms": "A006622(3..11) = 12, 18, 26, 33, 41, 51, 61, 73, 85 (z = a - 1)",
     "open_target": "Determine exact z(12, 13; 3, 4) with a verified K_{3,4}-free witness matrix and an independently checkable upper-bound proof."
+  },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
   },
   "lean_statement": "Statement.lean",
   "lean_targets": [
@@ -20,11 +25,19 @@
     {
       "decl": "ComputationalFrontier.Zarankiewicz34.exact_z_12_13_3_4",
       "role": "exact",
-      "holes": ["ComputationalFrontier.Zarankiewicz34.answer"]
+      "holes": [
+        "ComputationalFrontier.Zarankiewicz34.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["zarankiewicz", "bipartite", "extremal-graphs", "sat", "oeis-a006622"],
+  "tags": [
+    "zarankiewicz",
+    "bipartite",
+    "extremal-graphs",
+    "sat",
+    "oeis-a006622"
+  ],
   "references": [
     {
       "label": "OEIS A006622",

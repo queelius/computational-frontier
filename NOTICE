@@ -1,8 +1,8 @@
 computational-frontier
 Copyright 2026 Alexander Richard Towell (ORCID: 0000-0001-6443-9897)
 
-This product includes software and formal problem statements developed for the
-Computational Frontier open-problems project (https://github.com/queelius/computational-frontier).
+This product includes software, verifiers, and curated open problem statements developed for the
+Computational Frontier project (https://github.com/queelius/computational-frontier).
 
 THIRD-PARTY AND PUBLIC SOURCE ATTRIBUTIONS
 ==========================================
@@ -34,3 +34,40 @@ THIRD-PARTY AND PUBLIC SOURCE ATTRIBUTIONS
      correction" (v6), DOI: 10.5281/zenodo.23527267; House of Graphs ID 58092.
    - A. R. Towell, "Sandpile groups of connected nine-vertex graphs",
      DOI: 10.5281/zenodo.23528939.
+
+4. Matrix Multiplication Tensor Rank Literature (`problems/mm-rank-3x3-int/`)
+   - J. D. Laderman, "A noncommutative algorithm for multiplying 3x3 matrices using 23
+     multiplications", Bull. Amer. Math. Soc. 82(1), 126-128 (1976).
+   - M. Blaser, "On the complexity of the multiplication of matrices of small formats",
+     J. Complexity 19(1), 43-60 (2003) (lower bound R(3,3,3) >= 19).
+   - M. Kauers, J. Moosbauer, and J. Wood, "Exploring the Meta Flip Graph for Matrix
+     Multiplication" (arXiv:2510.19787) and M. Kauers & J. Moosbauer, "Exploiting the
+     Structure in Tensor Decompositions for Matrix Multiplication" (arXiv:2602.11041).
+
+5. Biomedical Evidence-Agreement Track & Public Ontologies (`problems/oncology-biomarker-evidence-map/`)
+   - Validation architecture (Tier-2 pinned ontologies, exact UTF-8 byte-offset quotes,
+     structured answer door, explicit non_claims) inspired by open-goat/rare-diseases.
+   - Mondo Disease Ontology (MONDO, CC-BY-4.0): https://mondo.monarchinitiative.org/
+   - HUGO Gene Nomenclature Committee (HGNC, Public Domain / CC0): https://www.genenames.org/
+   - ChEMBL Drug Identifiers (EBI, CC-BY-SA-3.0): https://www.ebi.ac.uk/chembl/
+   - U.S. Food and Drug Administration (FDA) Prescribing Information summaries (Public Domain
+     U.S. Government work): https://www.accessdata.fda.gov/scripts/cder/daf/
+
+6. Prospective Empirical Science Track & CDC NHSN Data (`problems/prospective-respiratory-forecast/`)
+   - Write-once vintage forecasting and floored log-score receipt discipline inspired by
+     science.me and science.me-sources.
+   - U.S. CDC National Healthcare Safety Network (NHSN) Weekly Hospital Respiratory Data (HRD)
+     Metrics by Jurisdiction (`ua7e-t2fy`, Public Domain U.S. Government work):
+     https://data.cdc.gov/resource/ua7e-t2fy
+
+7. Recent arXiv Bound-Improvement Benchmarks
+   - C. Dzoba (2026), "New lower bounds for binary constant-weight codes from prescribed-automorphism
+     search, and two quantum codes meeting their upper bounds", arXiv:2610.24025, and A. E. Brouwer's
+     table of binary constant-weight codes (`problems/cw-code-a28-10-12/`).
+   - K. Khoruzhii, P. Gelss, and S. Pokutta (2025), "Faster Algorithms for Structured Matrix
+     Multiplication via Flip Graph Search", arXiv:2511.10786 (`problems/mm-structured-ul-5x5/`).
+   - Z. Chen, L. Zhu, and F. Long (2026), "A new lower bound for the sixth Schur number: S(6) >= 537",
+     arXiv:2610.31362 (CC-BY-4.0; pinned 537-partition baseline in `problems/schur-number-s6/`).
+   - Y. Mouhib (2026), "More lower bounds for Hales-Jewett and van der Waerden numbers",
+     arXiv:2611.22205 (Theorem 2 & Proposition 3 generalized Rabung formulation and pinned Table 1
+     baseline in `problems/hales-jewett-rabung/`).

@@ -1,6 +1,7 @@
 {
   "id": "black-square-queens-n61",
   "title": "Black-Square Queens Maximum Placement on the 61x61 Board",
+  "track": "mathematics",
   "domain": "combinatorial-optimization",
   "status": "open",
   "difficulty": "frontier",
@@ -9,6 +10,10 @@
     "label": "a(60)=47, a(62)=48, a(63)=49; a(61) in {47, 48}",
     "small_terms": "a(1..12) = 1, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9; ...; a(60)=47, a(61)=?, a(62)=48, a(63)=49",
     "open_target": "Exhibit a valid 48-queen black-square placement on the 61x61 board, or certify no 48-queen placement exists (a(61)=47)."
+  },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
   },
   "lean_statement": "Statement.lean",
   "lean_targets": [
@@ -25,11 +30,19 @@
     {
       "decl": "ComputationalFrontier.BlackSquareQueensN61.exact_a61",
       "role": "exact",
-      "holes": ["ComputationalFrontier.BlackSquareQueensN61.answer"]
+      "holes": [
+        "ComputationalFrontier.BlackSquareQueensN61.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["chessboard", "queens", "sat", "linear-programming", "oeis-a352241"],
+  "tags": [
+    "chessboard",
+    "queens",
+    "sat",
+    "linear-programming",
+    "oeis-a352241"
+  ],
   "references": [
     {
       "label": "OEIS A352241",

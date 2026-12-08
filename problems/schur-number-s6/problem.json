@@ -1,0 +1,45 @@
+{
+  "id": "schur-number-s6",
+  "title": "Sixth Schur Number Lower Bound S(6) >= 537",
+  "track": "mathematics",
+  "domain": "ramsey-theory",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Improve the fresh lower bound S(6) >= 537 established by Chen, Zhu, and Long (arXiv:2610.31362, Oct 2026) by exhibiting an explicit partition of {1, ..., n} with n >= 538 into 6 sum-free sets.",
+  "known_frontier": {
+    "label": "S(6) >= 537 (Chen, Zhu & Long, arXiv:2610.31362, Oct 2026)",
+    "small_terms": "S(1..5) = 1, 4, 13, 44, 160; S(6) >= 537 (previous record 536 stood from 2000 to Oct 2026)",
+    "open_target": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 538 passing verify.py --require-improvement."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "tier": "tier1-machine",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "metric": {
+      "name": "max_n_sumfree_6_coloring",
+      "direction": "maximize",
+      "baseline": 537,
+      "target": 538
+    }
+  },
+  "tags": ["schur-numbers", "sum-free", "ramsey-theory", "sat", "arxiv"],
+  "references": [
+    {
+      "label": "Chen, Zhu & Long (arXiv:2610.31362)",
+      "url": "https://arxiv.org/abs/2610.31362",
+      "kind": "arxiv"
+    },
+    {
+      "label": "OEIS A030126 (Schur numbers)",
+      "url": "https://oeis.org/A030126",
+      "kind": "oeis"
+    }
+  ],
+  "source_attribution": {
+    "origin": "Z. Chen, L. Zhu & F. Long (arXiv:2610.31362, Oct 2026)",
+    "license": "CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2610.31362"
+  },
+  "verified_results": []
+}

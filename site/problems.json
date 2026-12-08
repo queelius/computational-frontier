@@ -1,11 +1,254 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "https://github.com/queelius/computational-frontier",
-  "count": 8,
+  "count": 15,
+  "tracks": [
+    "biomedicine-oncology",
+    "computer-science",
+    "empirical-science",
+    "mathematics"
+  ],
+  "verification_kinds": [
+    "evidence-agreement",
+    "executable-verifier",
+    "lean4-proof",
+    "prospective-program"
+  ],
   "problems": [
+    {
+      "id": "oncology-biomarker-evidence-map",
+      "title": "Oncology Biomarker-Drug-Disease Evidence Mapping on Pinned NSCLC Corpus",
+      "track": "biomedicine-oncology",
+      "domain": "precision-oncology",
+      "status": "open",
+      "difficulty": "solid",
+      "summary": "Extract structured disease-gene-variant-drug evidence claims from SHA-256 pinned public-domain FDA NSCLC prescribing passages using only canonical MONDO, HGNC, and ChEMBL IDs plus exact UTF-8 byte-offset quotes, verified under multi-model independent agreement.",
+      "known_frontier": {
+        "label": "3 pinned FDA NSCLC passages, 0 agreed multi-model extractions yet",
+        "small_terms": "Pinned tables: 2 MONDO diseases, 3 HGNC genes (EGFR, KRAS, BRAF), 2 ChEMBL drugs (osimertinib, sotorasib), 3 passages",
+        "open_target": "Submit >= 2 independent structured extractions from distinct models covering all 3 pinned passages with 100% byte-exact quotes and caveat agreement."
+      },
+      "verification": {
+        "kind": "evidence-agreement",
+        "tier": "tier2-agreement",
+        "verifier": "verify.py",
+        "answer_schema": "schema.answer.json",
+        "pins": "data/pins.json",
+        "agreement_rule": {
+          "min_independent_runs": 2,
+          "require_distinct_models": true
+        }
+      },
+      "non_claims": [
+        "Unproven research leads for researchers only; not medical advice, clinical guidance, diagnosis, or a treatment recommendation.",
+        "Tier-2 agreement verifies only faithful extraction from pinned source text to pinned ontology IDs; it does not establish clinical efficacy, safety, or biological causality."
+      ],
+      "tags": [
+        "oncology",
+        "biomarkers",
+        "mondo",
+        "hgnc",
+        "chembl",
+        "evidence-curation"
+      ],
+      "references": [
+        {
+          "label": "MONDO Disease Ontology",
+          "url": "https://mondo.monarchinitiative.org/",
+          "kind": "ontology"
+        },
+        {
+          "label": "HGNC Gene Nomenclature",
+          "url": "https://www.genenames.org/",
+          "kind": "ontology"
+        },
+        {
+          "label": "ChEMBL Bioactivity Database",
+          "url": "https://www.ebi.ac.uk/chembl/",
+          "kind": "ontology"
+        },
+        {
+          "label": "FDA Drugs@FDA Prescribing Information",
+          "url": "https://www.accessdata.fda.gov/scripts/cder/daf/",
+          "kind": "fda"
+        }
+      ],
+      "source_attribution": {
+        "origin": "MONDO, HGNC, ChEMBL & U.S. FDA Prescribing Information (adapted from open-goat/rare-diseases Tier-2 discipline)",
+        "license": "Public Domain / CC-BY-4.0 / CC-BY-SA-3.0",
+        "url": "https://www.accessdata.fda.gov/scripts/cder/daf/"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "mm-rank-3x3-int",
+      "title": "Noncommutative Bilinear Tensor Rank of 3x3 Matrix Multiplication over Z",
+      "track": "computer-science",
+      "domain": "tensor-complexity",
+      "status": "open",
+      "difficulty": "frontier",
+      "summary": "Improve the 50-year-old exact bilinear rank upper bound R_Z(<3,3,3>) <= 23 (Laderman 1976) for noncommutative 3x3 matrix multiplication over the integers, where the best known lower bound is 19 (Blaser 2003) and flip-graph search has recently mapped vast rank-23 components without breaking 22.",
+      "known_frontier": {
+        "label": "19 <= R_Z(<3,3,3>) <= 23 (Blaser 2003; Laderman 1976)",
+        "small_terms": "R(<2,2,2>) = 7 (Strassen 1969); R_Z(<3,3,3>) in [19, 23]; R_C(<4,4,4>) <= 48 (2025)",
+        "open_target": "Exhibit an exact integer bilinear decomposition of <3,3,3> with rank <= 22 passing verify.py across all 729 tensor basis entries."
+      },
+      "verification": {
+        "kind": "executable-verifier",
+        "tier": "tier1-machine",
+        "verifier": "verify.py",
+        "pins": "data/pins.json",
+        "metric": {
+          "name": "bilinear_rank_Z",
+          "direction": "minimize",
+          "baseline": 23,
+          "target": 22
+        }
+      },
+      "explore_script": "explore.py",
+      "tags": [
+        "matrix-multiplication",
+        "tensor-rank",
+        "flip-graph",
+        "arxiv",
+        "algorithms"
+      ],
+      "references": [
+        {
+          "label": "Laderman (1976) Bull. AMS",
+          "url": "https://doi.org/10.1090/S0002-9904-1976-13988-2",
+          "kind": "paper"
+        },
+        {
+          "label": "Blaser (2003) J. Complexity",
+          "url": "https://doi.org/10.1016/S0885-064X(02)00007-9",
+          "kind": "paper"
+        },
+        {
+          "label": "Kauers, Moosbauer & Wood (arXiv:2510.19787)",
+          "url": "https://arxiv.org/abs/2510.19787",
+          "kind": "arxiv"
+        },
+        {
+          "label": "Kauers & Moosbauer (arXiv:2602.11041)",
+          "url": "https://arxiv.org/abs/2602.11041",
+          "kind": "arxiv"
+        }
+      ],
+      "source_attribution": {
+        "origin": "Laderman (1976) & arXiv flip-graph literature (arXiv:2510.19787, arXiv:2602.11041)",
+        "license": "Apache-2.0 / CC-BY-4.0",
+        "url": "https://arxiv.org/abs/2510.19787"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "mm-structured-ul-5x5",
+      "title": "Bilinear Rank of 5x5 Upper-Triangular by Lower-Triangular Matrix Multiplication",
+      "track": "computer-science",
+      "domain": "tensor-complexity",
+      "status": "open",
+      "difficulty": "hard",
+      "summary": "Improve the bilinear tensor rank upper bound of 47 (over F2 and Z; naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix established via flip-graph search in Khoruzhii, Gelss & Pokutta (arXiv:2511.10786, Table 9).",
+      "known_frontier": {
+        "label": "Rank <= 47 over F2 and Z; <= 50 over F3 (arXiv:2511.10786, Nov 2025; naive 55)",
+        "small_terms": "ul best ranks (F2/Z): n=2 -> 5, n=3 -> 13, n=4 -> 27, n=5 -> 47",
+        "open_target": "Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over F2 or Z of rank <= 46 passing verify.py."
+      },
+      "verification": {
+        "kind": "executable-verifier",
+        "tier": "tier1-machine",
+        "verifier": "verify.py",
+        "metric": {
+          "name": "bilinear_rank_ul_5x5",
+          "direction": "minimize",
+          "baseline": 47,
+          "target": 46
+        }
+      },
+      "tags": [
+        "matrix-multiplication",
+        "structured-tensors",
+        "flip-graph",
+        "arxiv",
+        "algorithms"
+      ],
+      "references": [
+        {
+          "label": "Khoruzhii, Gelss & Pokutta (arXiv:2511.10786)",
+          "url": "https://arxiv.org/abs/2511.10786",
+          "kind": "arxiv"
+        }
+      ],
+      "source_attribution": {
+        "origin": "K. Khoruzhii, P. Gelss & S. Pokutta (arXiv:2511.10786, Nov 2025)",
+        "license": "Apache-2.0 / CC-BY-4.0",
+        "url": "https://arxiv.org/abs/2511.10786"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "prospective-respiratory-forecast",
+      "title": "Prospective U.S. Weekly Influenza Hospitalization Forecasting (CDC NHSN)",
+      "track": "empirical-science",
+      "domain": "epidemiology-forecasting",
+      "status": "active",
+      "difficulty": "hard",
+      "summary": "Submit a frozen, deterministic, pure-stdlib probabilistic forecasting program for U.S. weekly confirmed influenza hospital admissions (CDC NHSN HRD) across horizons h=1..4 weeks, scored strictly as-of with zero lookahead via floored log score (epsilon=0.01) and SHA-256 receipts.",
+      "known_frontier": {
+        "label": "Frozen persistence diffusion baseline calibrated on 104-week CDC NHSN USA slice (2024-10-26..2026-10-17)",
+        "small_terms": "16 log-spaced bins; horizons [1, 2, 3, 4]; resolution_lag=4 weeks; floored log score epsilon=0.01",
+        "open_target": "Submit a frozen causal predictor beating baseline_predictor.py on rolling calibration and prospective post-freeze CDC NHSN vintages."
+      },
+      "verification": {
+        "kind": "prospective-program",
+        "tier": "tier1-prospective",
+        "verifier": "verify.py",
+        "baseline_program": "baseline_predictor.py",
+        "scoring_rule": "floored-log-score",
+        "horizons": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "resolution_lag": 4,
+        "pins": "data/pins.json"
+      },
+      "non_claims": [
+        "Historical backtest scores on the pinned 104-week slice are calibration only; genuine prospective skill is established solely on write-once CDC NHSN vintages published after program freeze.",
+        "Forecast outputs are empirical research benchmarks only and are not public-health directives or medical advice."
+      ],
+      "tags": [
+        "forecasting",
+        "epidemiology",
+        "cdc-nhsn",
+        "proper-scoring",
+        "prospective"
+      ],
+      "references": [
+        {
+          "label": "CDC NHSN Weekly HRD Dataset (ua7e-t2fy)",
+          "url": "https://data.cdc.gov/resource/ua7e-t2fy",
+          "kind": "dataset"
+        },
+        {
+          "label": "CDC NHSN HRD Preliminary Dataset (mpgq-jmmr)",
+          "url": "https://data.cdc.gov/resource/mpgq-jmmr",
+          "kind": "dataset"
+        }
+      ],
+      "source_attribution": {
+        "origin": "U.S. CDC NHSN HRD (Public Domain) & science.me prospective vintage protocol",
+        "license": "Public Domain / Apache-2.0",
+        "url": "https://data.cdc.gov/resource/ua7e-t2fy"
+      },
+      "verified_results": []
+    },
     {
       "id": "black-square-queens-n61",
       "title": "Black-Square Queens Maximum Placement on the 61x61 Board",
+      "track": "mathematics",
       "domain": "combinatorial-optimization",
       "status": "open",
       "difficulty": "frontier",
@@ -14,6 +257,10 @@
         "label": "a(60)=47, a(62)=48, a(63)=49; a(61) in {47, 48}",
         "small_terms": "a(1..12) = 1, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9; ...; a(60)=47, a(61)=?, a(62)=48, a(63)=49",
         "open_target": "Exhibit a valid 48-queen black-square placement on the 61x61 board, or certify no 48-queen placement exists (a(61)=47)."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -70,6 +317,7 @@
     {
       "id": "c6-saturation-n16",
       "title": "Exact C_6-Saturation Number sat(16, C_6) and Asymptotic Constant",
+      "track": "mathematics",
       "domain": "extremal-graph-theory",
       "status": "open",
       "difficulty": "frontier",
@@ -78,6 +326,10 @@
         "label": "Exact & classified through n = 15: sat(15, C_6) = 20; sat(16, C_6) open",
         "small_terms": "sat(6..15, C_6) = 9, 10, 11, 12, 13, 14, 16, 17, 19, 20",
         "open_target": "Determine exact sat(16, C_6) (witness graph + lower-bound proof) or sharpen asymptotic bounds toward 4n/3 + O(1)."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -122,8 +374,115 @@
       "verified_results": []
     },
     {
+      "id": "cw-code-a28-10-12",
+      "title": "Binary Constant-Weight Code Lower Bound A(28, 10, 12)",
+      "track": "mathematics",
+      "domain": "coding-theory",
+      "status": "open",
+      "difficulty": "hard",
+      "summary": "Raise the lower bound A(28, 10, 12) >= 390 in Brouwer's table of binary constant-weight codes (upper bound 1977; neighboring A(28, 10, 13) >= 756), motivated by recent prescribed-automorphism orbit-graph MWIS breakthroughs (Dzoba, arXiv:2610.24025, Oct 2026).",
+      "known_frontier": {
+        "label": "390 <= A(28, 10, 12) <= 1977 (Brouwer table; adjacent A(28,10,13) >= 756)",
+        "small_terms": "A(24,10,12)>=123, A(25,10,12)>=157, A(26,10,12)>=214, A(27,10,12)>=351, A(28,10,12)>=390",
+        "open_target": "Exhibit an explicit binary constant-weight code of length 28, weight 12, minimum distance >= 10 with >= 391 codewords passing verify.py."
+      },
+      "verification": {
+        "kind": "executable-verifier",
+        "tier": "tier1-machine",
+        "verifier": "verify.py",
+        "metric": {
+          "name": "code_size",
+          "direction": "maximize",
+          "baseline": 390,
+          "target": 391
+        }
+      },
+      "tags": [
+        "coding-theory",
+        "constant-weight-codes",
+        "mwis",
+        "automorphism-groups",
+        "arxiv"
+      ],
+      "references": [
+        {
+          "label": "Dzoba (arXiv:2610.24025)",
+          "url": "https://arxiv.org/abs/2610.24025",
+          "kind": "arxiv"
+        },
+        {
+          "label": "Brouwer A(n,d,w) Table",
+          "url": "https://www.win.tue.nl/~aeb/codes/Andw.html",
+          "kind": "site"
+        }
+      ],
+      "source_attribution": {
+        "origin": "A. E. Brouwer A(n,d,w) Table & C. Dzoba (arXiv:2610.24025)",
+        "license": "CC-BY-4.0 / Apache-2.0",
+        "url": "https://arxiv.org/abs/2610.24025"
+      },
+      "verified_results": []
+    },
+    {
+      "id": "hales-jewett-rabung",
+      "title": "Hales-Jewett Lower Bounds via Generalized Rabung Colourings (arXiv:2611.22205)",
+      "track": "mathematics",
+      "domain": "ramsey-theory",
+      "status": "partial",
+      "difficulty": "hard",
+      "summary": "Improve the Hales-Jewett lower bounds HJ(t, r) >= p + 1 and one-weight bracket ceilings kappa_ow(t, r) >= p - 1 from Table 1 of Mouhib (arXiv:2611.22205, Nov 2026) via explicit generalized Rabung certificates (p, g, S) verified exhaustively over every translate in F_p.",
+      "known_frontier": {
+        "label": "9 of 19 rows of arXiv:2611.22205 Table 1 improved: e.g. HJ(8,3)>=73328 (+10926), HJ(11,2)>=40232 (+8058)",
+        "small_terms": "Verified gains over arXiv:2611.22205: HJ(6,3)>=6692, HJ(6,4)>=31478, HJ(7,2)>=1368, HJ(7,3)>=22370, HJ(8,2)>=3362, HJ(8,3)>=73328, HJ(9,2)>=9222, HJ(10,2)>=19584, HJ(11,2)>=40232",
+        "open_target": "Exhibit a valid generalized Rabung certificate (p, g, S) pushing any (t, r) row strictly above its current best prime p (e.g., HJ(8,3) > 73328 or HJ(11,2) > 40232)."
+      },
+      "verification": {
+        "kind": "executable-verifier",
+        "tier": "tier1-machine",
+        "verifier": "verify.py",
+        "pins": "data/pins.json",
+        "metric": {
+          "name": "max_prime_hj_8_3",
+          "direction": "maximize",
+          "baseline": 62401,
+          "target": 73328
+        }
+      },
+      "tags": [
+        "hales-jewett",
+        "ramsey-theory",
+        "power-residues",
+        "certificates",
+        "arxiv"
+      ],
+      "references": [
+        {
+          "label": "Mouhib (arXiv:2611.22205)",
+          "url": "https://arxiv.org/abs/2611.22205",
+          "kind": "arxiv"
+        }
+      ],
+      "source_attribution": {
+        "origin": "Y. Mouhib (arXiv:2611.22205, Nov 2026) & A. R. Towell verified extensions",
+        "license": "Apache-2.0 / CC-BY-4.0",
+        "url": "https://arxiv.org/abs/2611.22205"
+      },
+      "verified_results": [
+        {
+          "contributor": "Alexander Richard Towell",
+          "handle": "queelius",
+          "model": "Antigravity + 60-core C++20 bitset-prefix search",
+          "kind": "lower-bound",
+          "date": "2026-12-08",
+          "summary": "Improved 9 rows of arXiv:2611.22205 Table 1 (independently verified over 207,627 translates): HJ(8,3)>=73328 (+10926), HJ(11,2)>=40232 (+8058), HJ(10,2)>=19584 (+3922), HJ(7,3)>=22370 (+2526), HJ(9,2)>=9222 (+1938), HJ(6,3)>=6692 (+492), HJ(6,4)>=31478 (+8), HJ(7,2)>=1368 (+6), HJ(8,2)>=3362 (+2).",
+          "pr_url": null
+        }
+      ]
+    },
+    {
       "id": "node-kayles-3xn-grid",
       "title": "Sprague-Grundy Values of Node-Kayles on the 3 x n Grid Graph",
+      "track": "mathematics",
       "domain": "combinatorial-games",
       "status": "open",
       "difficulty": "hard",
@@ -132,6 +491,10 @@
         "label": "Exact through n = 17 (a(17) = 2); a(18) and periodicity open",
         "small_terms": "a(1..17) = 2, 1, 1, 0, 3, 3, 2, 2, 2, 3, 3, 5, 2, 4, 1, 3, 2",
         "open_target": "Compute and verify a(18) (54-vertex grid) or prove eventual periodicity / structural nimber bounds for P_3 x P_n."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -178,7 +541,9 @@
     {
       "id": "pg24-nonincidence-rect-cover",
       "title": "Minimum Non-Incidence Rectangle Cover of the Projective Plane PG(2, 4)",
+      "track": "mathematics",
       "domain": "finite-geometry",
+      "domain_label": "Finite Geometry & Complexity",
       "status": "open",
       "difficulty": "hard",
       "summary": "Determine the exact minimum number of monochromatic 0-rectangles (bicliques in the non-incidence bipartite graph) required to cover all 336 non-incident point-line pairs of the 21x21 projective plane PG(2, 4). Adapted from public Apache-2.0 projective-plane complexity benchmarks on pequalnp.com.",
@@ -186,6 +551,10 @@
         "label": "PG(2,2) = 7, PG(2,3) <= 13; exact cover number for PG(2,4) (21x21, 336 pairs) open",
         "small_terms": "q=2 (7x7, 28 non-inc): trivial ub 7; q=3 (13x13, 117 non-inc): trivial ub 13; q=4 (21x21, 336 non-inc): trivial ub 21",
         "open_target": "Establish the exact minimum non-incidence rectangle cover number of PG(2, 4) with a verified cover witness and Lean 4 lower-bound proof."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -232,6 +601,7 @@
     {
       "id": "res-xor-php-4-3",
       "title": "Exact Minimum Res(XOR) Refutation Length for PHP(4, 3)",
+      "track": "mathematics",
       "domain": "proof-complexity",
       "status": "open",
       "difficulty": "solid",
@@ -240,6 +610,10 @@
         "label": "Exact minimum Res(XOR) length for PHP(4, 3) open; PHP(3, 2) warm-up included",
         "small_terms": "PHP(2,1): 3 clauses; PHP(3,2): 9 clauses (6 vars); PHP(4,3): 22 clauses (12 vars)",
         "open_target": "Exhibit a shortest Res(XOR) refutation of PHP(4, 3) and prove in Lean 4 that no strictly shorter Res(XOR) refutation exists."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -291,6 +665,7 @@
     {
       "id": "sandpile-distinct-groups-n10",
       "title": "Number of Distinct Sandpile Groups of Connected 10-Vertex Graphs",
+      "track": "mathematics",
       "domain": "algebraic-graph-theory",
       "status": "open",
       "difficulty": "frontier",
@@ -299,6 +674,10 @@
         "label": "Exact through n = 9: a(9) = 76953; a(10) across 11,716,571 graphs open",
         "small_terms": "a(2..9) = 1, 2, 5, 16, 71, 461, 4855, 76953",
         "open_target": "Compute and independently cross-check A395521(10) across all 11,716,571 connected 10-vertex graphs, or prove asymptotic bounds on a(n) / A001349(n)."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -348,8 +727,60 @@
       "verified_results": []
     },
     {
+      "id": "schur-number-s6",
+      "title": "Sixth Schur Number Lower Bound S(6) >= 537",
+      "track": "mathematics",
+      "domain": "ramsey-theory",
+      "status": "open",
+      "difficulty": "frontier",
+      "summary": "Improve the fresh lower bound S(6) >= 537 established by Chen, Zhu, and Long (arXiv:2610.31362, Oct 2026) by exhibiting an explicit partition of {1, ..., n} with n >= 538 into 6 sum-free sets.",
+      "known_frontier": {
+        "label": "S(6) >= 537 (Chen, Zhu & Long, arXiv:2610.31362, Oct 2026)",
+        "small_terms": "S(1..5) = 1, 4, 13, 44, 160; S(6) >= 537 (previous record 536 stood from 2000 to Oct 2026)",
+        "open_target": "Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n >= 538 passing verify.py --require-improvement."
+      },
+      "verification": {
+        "kind": "executable-verifier",
+        "tier": "tier1-machine",
+        "verifier": "verify.py",
+        "pins": "data/pins.json",
+        "metric": {
+          "name": "max_n_sumfree_6_coloring",
+          "direction": "maximize",
+          "baseline": 537,
+          "target": 538
+        }
+      },
+      "tags": [
+        "schur-numbers",
+        "sum-free",
+        "ramsey-theory",
+        "sat",
+        "arxiv"
+      ],
+      "references": [
+        {
+          "label": "Chen, Zhu & Long (arXiv:2610.31362)",
+          "url": "https://arxiv.org/abs/2610.31362",
+          "kind": "arxiv"
+        },
+        {
+          "label": "OEIS A030126 (Schur numbers)",
+          "url": "https://oeis.org/A030126",
+          "kind": "oeis"
+        }
+      ],
+      "source_attribution": {
+        "origin": "Z. Chen, L. Zhu & F. Long (arXiv:2610.31362, Oct 2026)",
+        "license": "CC-BY-4.0",
+        "url": "https://arxiv.org/abs/2610.31362"
+      },
+      "verified_results": []
+    },
+    {
       "id": "sumfree-partition-zmod-3",
       "title": "Maximum 3-Colorable Sum-Free Subset of Z/nZ",
+      "track": "mathematics",
       "domain": "additive-combinatorics",
       "status": "open",
       "difficulty": "hard",
@@ -358,6 +789,10 @@
         "label": "Exact n = 2..40 certified; a(41) and closed form open",
         "small_terms": "n=2..20: 1,2,3,4,5,6,7,8,9,10,11,12,13,13,14,14,16,16,18; ...; a(36..40) = 33,32,33,36,36",
         "open_target": "Certify exact a(41) (witness + UNSAT/formal upper bound) or prove a sharp general upper bound for prime moduli."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [
@@ -409,6 +844,7 @@
     {
       "id": "zarankiewicz-z-n-n1-3-4",
       "title": "Zarankiewicz Number z(12, 13; 3, 4) for K_{3,4}-Free Bipartite Graphs",
+      "track": "mathematics",
       "domain": "extremal-graph-theory",
       "status": "open",
       "difficulty": "frontier",
@@ -417,6 +853,10 @@
         "label": "Exact through n = 11: z(11,12;3,4)=84 (A006622(11)=85)",
         "small_terms": "A006622(3..11) = 12, 18, 26, 33, 41, 51, 61, 73, 85 (z = a - 1)",
         "open_target": "Determine exact z(12, 13; 3, 4) with a verified K_{3,4}-free witness matrix and an independently checkable upper-bound proof."
+      },
+      "verification": {
+        "kind": "lean4-proof",
+        "tier": "tier1-machine"
       },
       "lean_statement": "Statement.lean",
       "lean_targets": [

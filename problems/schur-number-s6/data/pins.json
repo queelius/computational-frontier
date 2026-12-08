@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned exact 6-color sum-free partition of {1..537} from arXiv:2610.31362 (CC-BY-4.0).",
+  "files": {
+    "data/chen_2026_s6_537.json": "bcb37a42864e073d8d8a72cf60d0ede379f83a8df05e915471f47f64f40df1ec"
+  }
+}

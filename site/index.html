@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Computational Frontier — Open Mathematics Problems for Humans &amp; AI Agents</title>
-  <meta name="description" content="Curated bite-sized open computational-frontier mathematics problems with small-case data, Lean 4 skeletons, and join.txt for humans and AI coding agents.">
+  <title>Computational Frontier — Open Verifiable Problems for Humans &amp; AI Agents</title>
+  <meta name="description" content="Curated bite-sized open problems across mathematics, computer science, biomedicine/oncology, and empirical science with machine-checked contracts and join.txt onboarding.">
   <style>
     :root {
       --bg: #0b0f17;
@@ -18,6 +18,7 @@
       --warn: #fbbf24;
       --danger: #f87171;
       --purple: #c084fc;
+      --teal: #2dd4bf;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -52,7 +53,7 @@
     }
     .lead {
       color: var(--muted);
-      max-width: 78ch;
+      max-width: 82ch;
       font-size: 1.05rem;
       margin: 0 0 1.25rem;
     }
@@ -116,11 +117,16 @@
     }
     .controls {
       display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.35rem;
+    }
+    .controls-row {
+      display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1.25rem;
     }
     .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .filter-btn {
@@ -144,7 +150,7 @@
       border-radius: 8px;
       padding: 0.45rem 0.85rem;
       font-size: 0.9rem;
-      min-width: 240px;
+      min-width: 260px;
     }
     .grid {
       display: grid;
@@ -172,23 +178,27 @@
       flex-wrap: wrap;
     }
     .domain-pill {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-    .badges { display: flex; gap: 0.4rem; }
+    .badges { display: flex; gap: 0.35rem; flex-wrap: wrap; }
     .badge {
       font-family: var(--mono);
-      font-size: 0.75rem;
-      padding: 0.16rem 0.55rem;
+      font-size: 0.73rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 999px;
       border: 1px solid transparent;
     }
-    .status-open { background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.35); }
+    .verif-lean4-proof { background: rgba(96, 165, 250, 0.14); color: #93c5fd; border-color: rgba(96, 165, 250, 0.32); }
+    .verif-executable-verifier { background: rgba(45, 212, 191, 0.14); color: var(--teal); border-color: rgba(45, 212, 191, 0.35); }
+    .verif-evidence-agreement { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+    .verif-prospective-program { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.35); }
+    .status-open, .status-active { background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.35); }
     .status-partial { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
-    .status-proved, .status-disproved { background: rgba(96, 165, 250, 0.16); color: var(--accent); border-color: rgba(96, 165, 250, 0.4); }
+    .status-proved, .status-disproved, .status-resolved { background: rgba(96, 165, 250, 0.16); color: var(--accent); border-color: rgba(96, 165, 250, 0.4); }
     .diff-warmup { background: rgba(52, 211, 153, 0.1); color: #6ee7b7; }
     .diff-solid { background: rgba(96, 165, 250, 0.12); color: #93c5fd; }
     .diff-hard { background: rgba(251, 191, 36, 0.14); color: #fcd34d; }
@@ -199,6 +209,14 @@
     .card-title a:hover { color: var(--accent); }
     .problem-id { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
     .card-summary { margin: 0; color: #cbd5e1; font-size: 0.94rem; }
+    .non-claims-banner {
+      font-size: 0.82rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 7px;
+      background: rgba(248, 113, 113, 0.10);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
     .frontier-box {
       margin: 0.2rem 0;
       padding: 0.8rem 0.95rem;
@@ -239,7 +257,7 @@
       flex-wrap: wrap;
     }
     .source-note { font-size: 0.76rem; color: var(--muted); }
-    .actions { display: flex; gap: 0.45rem; }
+    .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
     .action-link {
       font-family: var(--mono);
       font-size: 0.78rem;
@@ -285,21 +303,25 @@
       <div class="eyebrow">queelius / computational-frontier</div>
       <h1>Computational Frontier</h1>
       <p class="lead">
-        A curated, machine-verifiable collection of bite-sized open mathematics problems sitting
-        right at the boundary of exhaustive computation, SAT/LP certificates, and formal proof in
-        Lean 4. Designed for both human mathematicians and autonomous AI coding agents.
+        A curated, machine-verifiable open problem board spanning formal mathematics (Lean 4),
+        arXiv algorithmic lower/upper bounds (executable verifiers), biomedical &amp; oncology
+        literature curation (pinned-ontology evidence agreement), and empirical science
+        (prospective scoring on write-once vintages). Built for humans and AI coding agents via
+        a single <code>join.txt</code> onboarding contract.
       </p>
       <div class="hero-links">
         <a class="btn btn-primary" href="join.txt">Read join.txt (AI &amp; Human Guide)</a>
+        <a class="btn" href="VALIDATION.md">VALIDATION.md (Trust Model)</a>
         <a class="btn" href="problems.json">problems.json (API)</a>
         <a class="btn" href="https://github.com/queelius/computational-frontier" target="_blank" rel="noopener">GitHub Repository</a>
         <a class="btn" href="https://github.com/queelius/computational-frontier/pulls" target="_blank" rel="noopener">Open PRs</a>
       </div>
       <div class="stats">
-        <div class="stat"><div class="stat-num">8</div><div class="stat-label">Curated Problems</div></div>
-        <div class="stat"><div class="stat-num">8</div><div class="stat-label">Open Frontiers</div></div>
-        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Formally Resolved</div></div>
-        <div class="stat"><div class="stat-num">7</div><div class="stat-label">Mathematical Domains</div></div>
+        <div class="stat"><div class="stat-num">15</div><div class="stat-label">Curated Problems</div></div>
+        <div class="stat"><div class="stat-num">14</div><div class="stat-label">Open / Active Frontiers</div></div>
+        <div class="stat"><div class="stat-num">4</div><div class="stat-label">Scientific Tracks</div></div>
+        <div class="stat"><div class="stat-num">4</div><div class="stat-label">Verification Tracks</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Resolved</div></div>
       </div>
       <div class="agent-box">
         <strong>Point an AI coding agent here:</strong>
@@ -309,14 +331,136 @@
 
     <main>
       <div class="controls">
-        <div class="filters"><button class="filter-btn active" data-domain="all">All Domains</button><button class="filter-btn" data-domain="additive-combinatorics">Additive Combinatorics</button><button class="filter-btn" data-domain="algebraic-graph-theory">Algebraic Graph Theory</button><button class="filter-btn" data-domain="combinatorial-games">Combinatorial Games</button><button class="filter-btn" data-domain="combinatorial-optimization">Combinatorial Optimization</button><button class="filter-btn" data-domain="extremal-graph-theory">Extremal Graph Theory</button><button class="filter-btn" data-domain="finite-geometry">Finite Geometry &amp; Complexity</button><button class="filter-btn" data-domain="proof-complexity">Proof Complexity</button></div>
-        <input id="search" type="search" placeholder="Filter problems, OEIS IDs, tags..." aria-label="Filter problems">
+        <div class="controls-row">
+          <div class="filters"><button class="filter-btn active" data-filter-group="track" data-value="all">All Tracks</button><button class="filter-btn" data-filter-group="track" data-value="biomedicine-oncology">Biomedicine &amp; Oncology</button><button class="filter-btn" data-filter-group="track" data-value="computer-science">Computer Science</button><button class="filter-btn" data-filter-group="track" data-value="empirical-science">Empirical Science</button><button class="filter-btn" data-filter-group="track" data-value="mathematics">Mathematics</button></div>
+          <input id="search" type="search" placeholder="Filter problems, arXiv/OEIS/MONDO IDs, tags..." aria-label="Filter problems">
+        </div>
+        <div class="controls-row">
+          <div class="filters"><button class="filter-btn active" data-filter-group="verif" data-value="all">All Verification</button><button class="filter-btn" data-filter-group="verif" data-value="evidence-agreement">Evidence Agreement</button><button class="filter-btn" data-filter-group="verif" data-value="executable-verifier">Executable Verifier</button><button class="filter-btn" data-filter-group="verif" data-value="lean4-proof">Lean 4 Proof</button><button class="filter-btn" data-filter-group="verif" data-value="prospective-program">Prospective Program</button></div>
+        </div>
       </div>
       <div class="grid" id="problem-grid">
-        <article class="card" data-domain="combinatorial-optimization" data-status="open" data-search="black-square-queens-n61 black-square queens maximum placement on the 61x61 board combinatorial-optimization determine the exact maximum number a(61) of mutually non-attacking queens placed exclusively on black squares of a 61x61 chessboard. known exact values reach a(60)=47, a(62)=48, and a(63)=49, leaving a(61) in {47, 48} as the unique unresolved gap below 63. chessboard queens sat linear-programming oeis-a352241">
+        <article class="card" data-track="biomedicine-oncology" data-verif="evidence-agreement" data-domain="precision-oncology" data-status="open" data-search="oncology-biomarker-evidence-map oncology biomarker-drug-disease evidence mapping on pinned nsclc corpus biomedicine-oncology precision-oncology evidence-agreement tier2-agreement extract structured disease-gene-variant-drug evidence claims from sha-256 pinned public-domain fda nsclc prescribing passages using only canonical mondo, hgnc, and chembl ids plus exact utf-8 byte-offset quotes, verified under multi-model independent agreement. oncology biomarkers mondo hgnc chembl evidence-curation">
   <div class="card-top">
-    <span class="domain-pill">Combinatorial Optimization</span>
+    <span class="domain-pill">Biomedicine &amp; Oncology &middot; Precision Oncology</span>
     <div class="badges">
+      <span class="badge verif-evidence-agreement" title="tier2-agreement">Evidence Agreement</span>
+      <span class="badge status-open">open</span>
+      <span class="badge diff-solid">solid</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/oncology-biomarker-evidence-map/README.md" target="_blank" rel="noopener">Oncology Biomarker-Drug-Disease Evidence Mapping on Pinned NSCLC Corpus</a></h3>
+  <div class="problem-id"><code>problems/oncology-biomarker-evidence-map/</code></div>
+  <p class="card-summary">Extract structured disease-gene-variant-drug evidence claims from SHA-256 pinned public-domain FDA NSCLC prescribing passages using only canonical MONDO, HGNC, and ChEMBL IDs plus exact UTF-8 byte-offset quotes, verified under multi-model independent agreement.</p>
+  <div class="non-claims-banner"><strong>Non-claims:</strong> Unproven research leads for researchers only; not medical advice, clinical guidance, diagnosis, or a treatment recommendation. Tier-2 agreement verifies only faithful extraction from pinned source text to pinned ontology IDs; it does not establish clinical efficacy, safety, or biological causality.</div>
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>3 pinned FDA NSCLC passages, 0 agreed multi-model extractions yet</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>Pinned tables: 2 MONDO diseases, 3 HGNC genes (EGFR, KRAS, BRAF), 2 ChEMBL drugs (osimertinib, sotorasib), 3 passages</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Submit &gt;= 2 independent structured extractions from distinct models covering all 3 pinned passages with 100% byte-exact quotes and caveat agreement.</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://mondo.monarchinitiative.org/" target="_blank" rel="noopener">MONDO Disease Ontology</a><a class="ref-pill" href="https://www.genenames.org/" target="_blank" rel="noopener">HGNC Gene Nomenclature</a><a class="ref-pill" href="https://www.ebi.ac.uk/chembl/" target="_blank" rel="noopener">ChEMBL Bioactivity Database</a><a class="ref-pill" href="https://www.accessdata.fda.gov/scripts/cder/daf/" target="_blank" rel="noopener">FDA Drugs@FDA Prescribing Information</a></div>
+  <div class="tags"><span class="tag">#oncology</span><span class="tag">#biomarkers</span><span class="tag">#mondo</span><span class="tag">#hgnc</span><span class="tag">#chembl</span><span class="tag">#evidence-curation</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: MONDO, HGNC, ChEMBL &amp; U.S. FDA Prescribing Information (adapted from open-goat/rare-diseases Tier-2 discipline) (Public Domain / CC-BY-4.0 / CC-BY-SA-3.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/oncology-biomarker-evidence-map/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/oncology-biomarker-evidence-map/verify.py" target="_blank" rel="noopener">verify.py</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/oncology-biomarker-evidence-map/schema.answer.json" target="_blank" rel="noopener">schema.answer.json</a>
+    </div>
+  </div>
+</article><article class="card" data-track="computer-science" data-verif="executable-verifier" data-domain="tensor-complexity" data-status="open" data-search="mm-rank-3x3-int noncommutative bilinear tensor rank of 3x3 matrix multiplication over z computer-science tensor-complexity executable-verifier tier1-machine improve the 50-year-old exact bilinear rank upper bound r_z(&lt;3,3,3&gt;) &lt;= 23 (laderman 1976) for noncommutative 3x3 matrix multiplication over the integers, where the best known lower bound is 19 (blaser 2003) and flip-graph search has recently mapped vast rank-23 components without breaking 22. matrix-multiplication tensor-rank flip-graph arxiv algorithms">
+  <div class="card-top">
+    <span class="domain-pill">Computer Science &middot; Tensor Complexity</span>
+    <div class="badges">
+      <span class="badge verif-executable-verifier" title="tier1-machine">Executable Verifier</span>
+      <span class="badge status-open">open</span>
+      <span class="badge diff-frontier">frontier</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-rank-3x3-int/README.md" target="_blank" rel="noopener">Noncommutative Bilinear Tensor Rank of 3x3 Matrix Multiplication over Z</a></h3>
+  <div class="problem-id"><code>problems/mm-rank-3x3-int/</code></div>
+  <p class="card-summary">Improve the 50-year-old exact bilinear rank upper bound R_Z(&lt;3,3,3&gt;) &lt;= 23 (Laderman 1976) for noncommutative 3x3 matrix multiplication over the integers, where the best known lower bound is 19 (Blaser 2003) and flip-graph search has recently mapped vast rank-23 components without breaking 22.</p>
+  
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>19 &lt;= R_Z(&lt;3,3,3&gt;) &lt;= 23 (Blaser 2003; Laderman 1976)</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>R(&lt;2,2,2&gt;) = 7 (Strassen 1969); R_Z(&lt;3,3,3&gt;) in [19, 23]; R_C(&lt;4,4,4&gt;) &lt;= 48 (2025)</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Exhibit an exact integer bilinear decomposition of &lt;3,3,3&gt; with rank &lt;= 22 passing verify.py across all 729 tensor basis entries.</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://doi.org/10.1090/S0002-9904-1976-13988-2" target="_blank" rel="noopener">Laderman (1976) Bull. AMS</a><a class="ref-pill" href="https://doi.org/10.1016/S0885-064X(02)00007-9" target="_blank" rel="noopener">Blaser (2003) J. Complexity</a><a class="ref-pill" href="https://arxiv.org/abs/2510.19787" target="_blank" rel="noopener">Kauers, Moosbauer &amp; Wood (arXiv:2510.19787)</a><a class="ref-pill" href="https://arxiv.org/abs/2602.11041" target="_blank" rel="noopener">Kauers &amp; Moosbauer (arXiv:2602.11041)</a></div>
+  <div class="tags"><span class="tag">#matrix-multiplication</span><span class="tag">#tensor-rank</span><span class="tag">#flip-graph</span><span class="tag">#arxiv</span><span class="tag">#algorithms</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: Laderman (1976) &amp; arXiv flip-graph literature (arXiv:2510.19787, arXiv:2602.11041) (Apache-2.0 / CC-BY-4.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-rank-3x3-int/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-rank-3x3-int/verify.py" target="_blank" rel="noopener">verify.py</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-rank-3x3-int/explore.py" target="_blank" rel="noopener">explore.py</a>
+    </div>
+  </div>
+</article><article class="card" data-track="computer-science" data-verif="executable-verifier" data-domain="tensor-complexity" data-status="open" data-search="mm-structured-ul-5x5 bilinear rank of 5x5 upper-triangular by lower-triangular matrix multiplication computer-science tensor-complexity executable-verifier tier1-machine improve the bilinear tensor rank upper bound of 47 (over f2 and z; naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix established via flip-graph search in khoruzhii, gelss &amp; pokutta (arxiv:2511.10786, table 9). matrix-multiplication structured-tensors flip-graph arxiv algorithms">
+  <div class="card-top">
+    <span class="domain-pill">Computer Science &middot; Tensor Complexity</span>
+    <div class="badges">
+      <span class="badge verif-executable-verifier" title="tier1-machine">Executable Verifier</span>
+      <span class="badge status-open">open</span>
+      <span class="badge diff-hard">hard</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-structured-ul-5x5/README.md" target="_blank" rel="noopener">Bilinear Rank of 5x5 Upper-Triangular by Lower-Triangular Matrix Multiplication</a></h3>
+  <div class="problem-id"><code>problems/mm-structured-ul-5x5/</code></div>
+  <p class="card-summary">Improve the bilinear tensor rank upper bound of 47 (over F2 and Z; naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix established via flip-graph search in Khoruzhii, Gelss &amp; Pokutta (arXiv:2511.10786, Table 9).</p>
+  
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>Rank &lt;= 47 over F2 and Z; &lt;= 50 over F3 (arXiv:2511.10786, Nov 2025; naive 55)</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>ul best ranks (F2/Z): n=2 -&gt; 5, n=3 -&gt; 13, n=4 -&gt; 27, n=5 -&gt; 47</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over F2 or Z of rank &lt;= 46 passing verify.py.</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://arxiv.org/abs/2511.10786" target="_blank" rel="noopener">Khoruzhii, Gelss &amp; Pokutta (arXiv:2511.10786)</a></div>
+  <div class="tags"><span class="tag">#matrix-multiplication</span><span class="tag">#structured-tensors</span><span class="tag">#flip-graph</span><span class="tag">#arxiv</span><span class="tag">#algorithms</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: K. Khoruzhii, P. Gelss &amp; S. Pokutta (arXiv:2511.10786, Nov 2025) (Apache-2.0 / CC-BY-4.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-structured-ul-5x5/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/mm-structured-ul-5x5/verify.py" target="_blank" rel="noopener">verify.py</a>
+    </div>
+  </div>
+</article><article class="card" data-track="empirical-science" data-verif="prospective-program" data-domain="epidemiology-forecasting" data-status="active" data-search="prospective-respiratory-forecast prospective u.s. weekly influenza hospitalization forecasting (cdc nhsn) empirical-science epidemiology-forecasting prospective-program tier1-prospective submit a frozen, deterministic, pure-stdlib probabilistic forecasting program for u.s. weekly confirmed influenza hospital admissions (cdc nhsn hrd) across horizons h=1..4 weeks, scored strictly as-of with zero lookahead via floored log score (epsilon=0.01) and sha-256 receipts. forecasting epidemiology cdc-nhsn proper-scoring prospective">
+  <div class="card-top">
+    <span class="domain-pill">Empirical Science &middot; Epidemiology Forecasting</span>
+    <div class="badges">
+      <span class="badge verif-prospective-program" title="tier1-prospective">Prospective Program</span>
+      <span class="badge status-active">active</span>
+      <span class="badge diff-hard">hard</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/prospective-respiratory-forecast/README.md" target="_blank" rel="noopener">Prospective U.S. Weekly Influenza Hospitalization Forecasting (CDC NHSN)</a></h3>
+  <div class="problem-id"><code>problems/prospective-respiratory-forecast/</code></div>
+  <p class="card-summary">Submit a frozen, deterministic, pure-stdlib probabilistic forecasting program for U.S. weekly confirmed influenza hospital admissions (CDC NHSN HRD) across horizons h=1..4 weeks, scored strictly as-of with zero lookahead via floored log score (epsilon=0.01) and SHA-256 receipts.</p>
+  <div class="non-claims-banner"><strong>Non-claims:</strong> Historical backtest scores on the pinned 104-week slice are calibration only; genuine prospective skill is established solely on write-once CDC NHSN vintages published after program freeze. Forecast outputs are empirical research benchmarks only and are not public-health directives or medical advice.</div>
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>Frozen persistence diffusion baseline calibrated on 104-week CDC NHSN USA slice (2024-10-26..2026-10-17)</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>16 log-spaced bins; horizons [1, 2, 3, 4]; resolution_lag=4 weeks; floored log score epsilon=0.01</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Submit a frozen causal predictor beating baseline_predictor.py on rolling calibration and prospective post-freeze CDC NHSN vintages.</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://data.cdc.gov/resource/ua7e-t2fy" target="_blank" rel="noopener">CDC NHSN Weekly HRD Dataset (ua7e-t2fy)</a><a class="ref-pill" href="https://data.cdc.gov/resource/mpgq-jmmr" target="_blank" rel="noopener">CDC NHSN HRD Preliminary Dataset (mpgq-jmmr)</a></div>
+  <div class="tags"><span class="tag">#forecasting</span><span class="tag">#epidemiology</span><span class="tag">#cdc-nhsn</span><span class="tag">#proper-scoring</span><span class="tag">#prospective</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: U.S. CDC NHSN HRD (Public Domain) &amp; science.me prospective vintage protocol (Public Domain / Apache-2.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/prospective-respiratory-forecast/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/prospective-respiratory-forecast/verify.py" target="_blank" rel="noopener">verify.py</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/prospective-respiratory-forecast/baseline_predictor.py" target="_blank" rel="noopener">baseline_predictor.py</a>
+    </div>
+  </div>
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="combinatorial-optimization" data-status="open" data-search="black-square-queens-n61 black-square queens maximum placement on the 61x61 board mathematics combinatorial-optimization lean4-proof tier1-machine determine the exact maximum number a(61) of mutually non-attacking queens placed exclusively on black squares of a 61x61 chessboard. known exact values reach a(60)=47, a(62)=48, and a(63)=49, leaving a(61) in {47, 48} as the unique unresolved gap below 63. chessboard queens sat linear-programming oeis-a352241">
+  <div class="card-top">
+    <span class="domain-pill">Mathematics &middot; Combinatorial Optimization</span>
+    <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-frontier">frontier</span>
     </div>
@@ -324,6 +468,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/README.md" target="_blank" rel="noopener">Black-Square Queens Maximum Placement on the 61x61 Board</a></h3>
   <div class="problem-id"><code>problems/black-square-queens-n61/</code></div>
   <p class="card-summary">Determine the exact maximum number a(61) of mutually non-attacking queens placed exclusively on black squares of a 61x61 chessboard. Known exact values reach a(60)=47, a(62)=48, and a(63)=49, leaving a(61) in {47, 48} as the unique unresolved gap below 63.</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>a(60)=47, a(62)=48, a(63)=49; a(61) in {47, 48}</dd>
@@ -337,15 +482,14 @@
   <div class="card-footer">
     <span class="source-note">Source: OEIS A352241 &amp; queelius/oeis (A. R. Towell) (CC-BY-4.0 / OEIS)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/black-square-queens-n61/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="extremal-graph-theory" data-status="open" data-search="c6-saturation-n16 exact c_6-saturation number sat(16, c_6) and asymptotic constant extremal-graph-theory determine the exact saturation number sat(16, c_6) — the minimum number of edges in a 16-vertex c_6-free simple graph where adding any missing edge creates a 6-cycle. exact values and complete minimum classifications are archived through n = 15 (sat(15, c_6) = 20). graph-saturation cycles house-of-graphs zenodo extremal-graphs">
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="extremal-graph-theory" data-status="open" data-search="c6-saturation-n16 exact c_6-saturation number sat(16, c_6) and asymptotic constant mathematics extremal-graph-theory lean4-proof tier1-machine determine the exact saturation number sat(16, c_6) — the minimum number of edges in a 16-vertex c_6-free simple graph where adding any missing edge creates a 6-cycle. exact values and complete minimum classifications are archived through n = 15 (sat(15, c_6) = 20). graph-saturation cycles house-of-graphs zenodo extremal-graphs">
   <div class="card-top">
-    <span class="domain-pill">Extremal Graph Theory</span>
+    <span class="domain-pill">Mathematics &middot; Extremal Graph Theory</span>
     <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-frontier">frontier</span>
     </div>
@@ -353,6 +497,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/README.md" target="_blank" rel="noopener">Exact C_6-Saturation Number sat(16, C_6) and Asymptotic Constant</a></h3>
   <div class="problem-id"><code>problems/c6-saturation-n16/</code></div>
   <p class="card-summary">Determine the exact saturation number sat(16, C_6) — the minimum number of edges in a 16-vertex C_6-free simple graph where adding any missing edge creates a 6-cycle. Exact values and complete minimum classifications are archived through n = 15 (sat(15, C_6) = 20).</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>Exact &amp; classified through n = 15: sat(15, C_6) = 20; sat(16, C_6) open</dd>
@@ -366,15 +511,72 @@
   <div class="card-footer">
     <span class="source-note">Source: House of Graphs 58092 &amp; Zenodo 10.5281/zenodo.23527267 (A. R. Towell) (CC-BY-4.0 / MIT)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/c6-saturation-n16/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="combinatorial-games" data-status="open" data-search="node-kayles-3xn-grid sprague-grundy values of node-kayles on the 3 x n grid graph combinatorial-games determine the next sprague-grundy value a(18) of impartial normal-play node-kayles on the 3 x n grid graph p_3 x p_n (oeis a316632), and determine whether the sequence is eventually periodic. exact values are published through n = 17 (a(17) = 2). node-kayles sprague-grundy nimbers grid-graphs oeis-a316632">
+</article><article class="card" data-track="mathematics" data-verif="executable-verifier" data-domain="coding-theory" data-status="open" data-search="cw-code-a28-10-12 binary constant-weight code lower bound a(28, 10, 12) mathematics coding-theory executable-verifier tier1-machine raise the lower bound a(28, 10, 12) &gt;= 390 in brouwer&#x27;s table of binary constant-weight codes (upper bound 1977; neighboring a(28, 10, 13) &gt;= 756), motivated by recent prescribed-automorphism orbit-graph mwis breakthroughs (dzoba, arxiv:2610.24025, oct 2026). coding-theory constant-weight-codes mwis automorphism-groups arxiv">
   <div class="card-top">
-    <span class="domain-pill">Combinatorial Games</span>
+    <span class="domain-pill">Mathematics &middot; Coding Theory</span>
     <div class="badges">
+      <span class="badge verif-executable-verifier" title="tier1-machine">Executable Verifier</span>
+      <span class="badge status-open">open</span>
+      <span class="badge diff-hard">hard</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/cw-code-a28-10-12/README.md" target="_blank" rel="noopener">Binary Constant-Weight Code Lower Bound A(28, 10, 12)</a></h3>
+  <div class="problem-id"><code>problems/cw-code-a28-10-12/</code></div>
+  <p class="card-summary">Raise the lower bound A(28, 10, 12) &gt;= 390 in Brouwer&#x27;s table of binary constant-weight codes (upper bound 1977; neighboring A(28, 10, 13) &gt;= 756), motivated by recent prescribed-automorphism orbit-graph MWIS breakthroughs (Dzoba, arXiv:2610.24025, Oct 2026).</p>
+  
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>390 &lt;= A(28, 10, 12) &lt;= 1977 (Brouwer table; adjacent A(28,10,13) &gt;= 756)</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>A(24,10,12)&gt;=123, A(25,10,12)&gt;=157, A(26,10,12)&gt;=214, A(27,10,12)&gt;=351, A(28,10,12)&gt;=390</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Exhibit an explicit binary constant-weight code of length 28, weight 12, minimum distance &gt;= 10 with &gt;= 391 codewords passing verify.py.</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://arxiv.org/abs/2610.24025" target="_blank" rel="noopener">Dzoba (arXiv:2610.24025)</a><a class="ref-pill" href="https://www.win.tue.nl/~aeb/codes/Andw.html" target="_blank" rel="noopener">Brouwer A(n,d,w) Table</a></div>
+  <div class="tags"><span class="tag">#coding-theory</span><span class="tag">#constant-weight-codes</span><span class="tag">#mwis</span><span class="tag">#automorphism-groups</span><span class="tag">#arxiv</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: A. E. Brouwer A(n,d,w) Table &amp; C. Dzoba (arXiv:2610.24025) (CC-BY-4.0 / Apache-2.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/cw-code-a28-10-12/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/cw-code-a28-10-12/verify.py" target="_blank" rel="noopener">verify.py</a>
+    </div>
+  </div>
+</article><article class="card" data-track="mathematics" data-verif="executable-verifier" data-domain="ramsey-theory" data-status="partial" data-search="hales-jewett-rabung hales-jewett lower bounds via generalized rabung colourings (arxiv:2611.22205) mathematics ramsey-theory executable-verifier tier1-machine improve the hales-jewett lower bounds hj(t, r) &gt;= p + 1 and one-weight bracket ceilings kappa_ow(t, r) &gt;= p - 1 from table 1 of mouhib (arxiv:2611.22205, nov 2026) via explicit generalized rabung certificates (p, g, s) verified exhaustively over every translate in f_p. hales-jewett ramsey-theory power-residues certificates arxiv">
+  <div class="card-top">
+    <span class="domain-pill">Mathematics &middot; Ramsey Theory</span>
+    <div class="badges">
+      <span class="badge verif-executable-verifier" title="tier1-machine">Executable Verifier</span>
+      <span class="badge status-partial">partial</span>
+      <span class="badge diff-hard">hard</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/hales-jewett-rabung/README.md" target="_blank" rel="noopener">Hales-Jewett Lower Bounds via Generalized Rabung Colourings (arXiv:2611.22205)</a></h3>
+  <div class="problem-id"><code>problems/hales-jewett-rabung/</code></div>
+  <p class="card-summary">Improve the Hales-Jewett lower bounds HJ(t, r) &gt;= p + 1 and one-weight bracket ceilings kappa_ow(t, r) &gt;= p - 1 from Table 1 of Mouhib (arXiv:2611.22205, Nov 2026) via explicit generalized Rabung certificates (p, g, S) verified exhaustively over every translate in F_p.</p>
+  
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>9 of 19 rows of arXiv:2611.22205 Table 1 improved: e.g. HJ(8,3)&gt;=73328 (+10926), HJ(11,2)&gt;=40232 (+8058)</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>Verified gains over arXiv:2611.22205: HJ(6,3)&gt;=6692, HJ(6,4)&gt;=31478, HJ(7,2)&gt;=1368, HJ(7,3)&gt;=22370, HJ(8,2)&gt;=3362, HJ(8,3)&gt;=73328, HJ(9,2)&gt;=9222, HJ(10,2)&gt;=19584, HJ(11,2)&gt;=40232</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Exhibit a valid generalized Rabung certificate (p, g, S) pushing any (t, r) row strictly above its current best prime p (e.g., HJ(8,3) &gt; 73328 or HJ(11,2) &gt; 40232).</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://arxiv.org/abs/2611.22205" target="_blank" rel="noopener">Mouhib (arXiv:2611.22205)</a></div>
+  <div class="tags"><span class="tag">#hales-jewett</span><span class="tag">#ramsey-theory</span><span class="tag">#power-residues</span><span class="tag">#certificates</span><span class="tag">#arxiv</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: Y. Mouhib (arXiv:2611.22205, Nov 2026) &amp; A. R. Towell verified extensions (Apache-2.0 / CC-BY-4.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/hales-jewett-rabung/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/hales-jewett-rabung/verify.py" target="_blank" rel="noopener">verify.py</a>
+    </div>
+  </div>
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="combinatorial-games" data-status="open" data-search="node-kayles-3xn-grid sprague-grundy values of node-kayles on the 3 x n grid graph mathematics combinatorial-games lean4-proof tier1-machine determine the next sprague-grundy value a(18) of impartial normal-play node-kayles on the 3 x n grid graph p_3 x p_n (oeis a316632), and determine whether the sequence is eventually periodic. exact values are published through n = 17 (a(17) = 2). node-kayles sprague-grundy nimbers grid-graphs oeis-a316632">
+  <div class="card-top">
+    <span class="domain-pill">Mathematics &middot; Combinatorial Games</span>
+    <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-hard">hard</span>
     </div>
@@ -382,6 +584,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/README.md" target="_blank" rel="noopener">Sprague-Grundy Values of Node-Kayles on the 3 x n Grid Graph</a></h3>
   <div class="problem-id"><code>problems/node-kayles-3xn-grid/</code></div>
   <p class="card-summary">Determine the next Sprague-Grundy value a(18) of impartial normal-play Node-Kayles on the 3 x n grid graph P_3 x P_n (OEIS A316632), and determine whether the sequence is eventually periodic. Exact values are published through n = 17 (a(17) = 2).</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>Exact through n = 17 (a(17) = 2); a(18) and periodicity open</dd>
@@ -395,15 +598,14 @@
   <div class="card-footer">
     <span class="source-note">Source: OEIS A316632 &amp; queelius/oeis (A. R. Towell) (CC-BY-4.0 / OEIS)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/node-kayles-3xn-grid/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="finite-geometry" data-status="open" data-search="pg24-nonincidence-rect-cover minimum non-incidence rectangle cover of the projective plane pg(2, 4) finite-geometry determine the exact minimum number of monochromatic 0-rectangles (bicliques in the non-incidence bipartite graph) required to cover all 336 non-incident point-line pairs of the 21x21 projective plane pg(2, 4). adapted from public apache-2.0 projective-plane complexity benchmarks on pequalnp.com. projective-planes rectangle-cover biclique-cover communication-complexity pequalnp">
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="finite-geometry" data-status="open" data-search="pg24-nonincidence-rect-cover minimum non-incidence rectangle cover of the projective plane pg(2, 4) mathematics finite-geometry lean4-proof tier1-machine determine the exact minimum number of monochromatic 0-rectangles (bicliques in the non-incidence bipartite graph) required to cover all 336 non-incident point-line pairs of the 21x21 projective plane pg(2, 4). adapted from public apache-2.0 projective-plane complexity benchmarks on pequalnp.com. projective-planes rectangle-cover biclique-cover communication-complexity pequalnp">
   <div class="card-top">
-    <span class="domain-pill">Finite Geometry &amp; Complexity</span>
+    <span class="domain-pill">Mathematics &middot; Finite Geometry &amp; Complexity</span>
     <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-hard">hard</span>
     </div>
@@ -411,6 +613,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/README.md" target="_blank" rel="noopener">Minimum Non-Incidence Rectangle Cover of the Projective Plane PG(2, 4)</a></h3>
   <div class="problem-id"><code>problems/pg24-nonincidence-rect-cover/</code></div>
   <p class="card-summary">Determine the exact minimum number of monochromatic 0-rectangles (bicliques in the non-incidence bipartite graph) required to cover all 336 non-incident point-line pairs of the 21x21 projective plane PG(2, 4). Adapted from public Apache-2.0 projective-plane complexity benchmarks on pequalnp.com.</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>PG(2,2) = 7, PG(2,3) &lt;= 13; exact cover number for PG(2,4) (21x21, 336 pairs) open</dd>
@@ -424,15 +627,14 @@
   <div class="card-footer">
     <span class="source-note">Source: Adapted from open-goat/pequalnp-proofs (pequalnp.com) (Apache-2.0)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/pg24-nonincidence-rect-cover/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="proof-complexity" data-status="open" data-search="res-xor-php-4-3 exact minimum res(xor) refutation length for php(4, 3) proof-complexity determine the exact minimum number of lines in a dag-like res(xor) (resolution over f_2-linear clauses) refutation of the pigeonhole formula php(4, 3). self-contained lean 4 formulation adapted from public apache-2.0 proof complexity definitions in open-goat/pequalnp-proofs. proof-complexity res-xor pigeonhole lean4 pequalnp">
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="proof-complexity" data-status="open" data-search="res-xor-php-4-3 exact minimum res(xor) refutation length for php(4, 3) mathematics proof-complexity lean4-proof tier1-machine determine the exact minimum number of lines in a dag-like res(xor) (resolution over f_2-linear clauses) refutation of the pigeonhole formula php(4, 3). self-contained lean 4 formulation adapted from public apache-2.0 proof complexity definitions in open-goat/pequalnp-proofs. proof-complexity res-xor pigeonhole lean4 pequalnp">
   <div class="card-top">
-    <span class="domain-pill">Proof Complexity</span>
+    <span class="domain-pill">Mathematics &middot; Proof Complexity</span>
     <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-solid">solid</span>
     </div>
@@ -440,6 +642,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/README.md" target="_blank" rel="noopener">Exact Minimum Res(XOR) Refutation Length for PHP(4, 3)</a></h3>
   <div class="problem-id"><code>problems/res-xor-php-4-3/</code></div>
   <p class="card-summary">Determine the exact minimum number of lines in a dag-like Res(XOR) (resolution over F_2-linear clauses) refutation of the pigeonhole formula PHP(4, 3). Self-contained Lean 4 formulation adapted from public Apache-2.0 proof complexity definitions in open-goat/pequalnp-proofs.</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>Exact minimum Res(XOR) length for PHP(4, 3) open; PHP(3, 2) warm-up included</dd>
@@ -453,15 +656,14 @@
   <div class="card-footer">
     <span class="source-note">Source: Adapted from open-goat/pequalnp-proofs (PEqualNP.ProofComplexityLin, pequalnp.com) (Apache-2.0)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/res-xor-php-4-3/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="algebraic-graph-theory" data-status="open" data-search="sandpile-distinct-groups-n10 number of distinct sandpile groups of connected 10-vertex graphs algebraic-graph-theory determine a395521(10): the number of non-isomorphic finite abelian groups occurring as the sandpile (critical/jacobian) group k(g) of a connected simple graph on 10 vertices. exact census values are verified through n = 9 (a(9) = 76953 over all 261,080 connected graphs). sandpile-groups critical-groups smith-normal-form oeis-a395521 zenodo">
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="algebraic-graph-theory" data-status="open" data-search="sandpile-distinct-groups-n10 number of distinct sandpile groups of connected 10-vertex graphs mathematics algebraic-graph-theory lean4-proof tier1-machine determine a395521(10): the number of non-isomorphic finite abelian groups occurring as the sandpile (critical/jacobian) group k(g) of a connected simple graph on 10 vertices. exact census values are verified through n = 9 (a(9) = 76953 over all 261,080 connected graphs). sandpile-groups critical-groups smith-normal-form oeis-a395521 zenodo">
   <div class="card-top">
-    <span class="domain-pill">Algebraic Graph Theory</span>
+    <span class="domain-pill">Mathematics &middot; Algebraic Graph Theory</span>
     <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-frontier">frontier</span>
     </div>
@@ -469,6 +671,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/README.md" target="_blank" rel="noopener">Number of Distinct Sandpile Groups of Connected 10-Vertex Graphs</a></h3>
   <div class="problem-id"><code>problems/sandpile-distinct-groups-n10/</code></div>
   <p class="card-summary">Determine A395521(10): the number of non-isomorphic finite abelian groups occurring as the sandpile (critical/Jacobian) group K(G) of a connected simple graph on 10 vertices. Exact census values are verified through n = 9 (a(9) = 76953 over all 261,080 connected graphs).</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>Exact through n = 9: a(9) = 76953; a(10) across 11,716,571 graphs open</dd>
@@ -482,15 +685,43 @@
   <div class="card-footer">
     <span class="source-note">Source: OEIS A395521 &amp; Zenodo 10.5281/zenodo.23528939 (A. R. Towell) (CC-BY-4.0 / OEIS)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sandpile-distinct-groups-n10/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="additive-combinatorics" data-status="open" data-search="sumfree-partition-zmod-3 maximum 3-colorable sum-free subset of z/nz additive-combinatorics let a(n) (oeis a396816) be the maximum cardinality of a subset a of z/nz that can be partitioned into three sum-free sets (no color class contains a, b, c with a + b = c mod n). exact values are certified for n = 2..40; a(41) and a general formula remain open. schur-numbers sum-free cyclic-groups sat oeis-a396816">
+</article><article class="card" data-track="mathematics" data-verif="executable-verifier" data-domain="ramsey-theory" data-status="open" data-search="schur-number-s6 sixth schur number lower bound s(6) &gt;= 537 mathematics ramsey-theory executable-verifier tier1-machine improve the fresh lower bound s(6) &gt;= 537 established by chen, zhu, and long (arxiv:2610.31362, oct 2026) by exhibiting an explicit partition of {1, ..., n} with n &gt;= 538 into 6 sum-free sets. schur-numbers sum-free ramsey-theory sat arxiv">
   <div class="card-top">
-    <span class="domain-pill">Additive Combinatorics</span>
+    <span class="domain-pill">Mathematics &middot; Ramsey Theory</span>
     <div class="badges">
+      <span class="badge verif-executable-verifier" title="tier1-machine">Executable Verifier</span>
+      <span class="badge status-open">open</span>
+      <span class="badge diff-frontier">frontier</span>
+    </div>
+  </div>
+  <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/schur-number-s6/README.md" target="_blank" rel="noopener">Sixth Schur Number Lower Bound S(6) &gt;= 537</a></h3>
+  <div class="problem-id"><code>problems/schur-number-s6/</code></div>
+  <p class="card-summary">Improve the fresh lower bound S(6) &gt;= 537 established by Chen, Zhu, and Long (arXiv:2610.31362, Oct 2026) by exhibiting an explicit partition of {1, ..., n} with n &gt;= 538 into 6 sum-free sets.</p>
+  
+  <dl class="frontier-box">
+    <dt>Known Frontier</dt>
+    <dd>S(6) &gt;= 537 (Chen, Zhu &amp; Long, arXiv:2610.31362, Oct 2026)</dd>
+    <dt>Small Terms / Data</dt>
+    <dd><code>S(1..5) = 1, 4, 13, 44, 160; S(6) &gt;= 537 (previous record 536 stood from 2000 to Oct 2026)</code></dd>
+    <dt>Open Target</dt>
+    <dd class="target-text">Exhibit an explicit 6-color sum-free partition of {1, ..., n} with n &gt;= 538 passing verify.py --require-improvement.</dd>
+  </dl>
+  <div class="refs"><a class="ref-pill" href="https://arxiv.org/abs/2610.31362" target="_blank" rel="noopener">Chen, Zhu &amp; Long (arXiv:2610.31362)</a><a class="ref-pill" href="https://oeis.org/A030126" target="_blank" rel="noopener">OEIS A030126 (Schur numbers)</a></div>
+  <div class="tags"><span class="tag">#schur-numbers</span><span class="tag">#sum-free</span><span class="tag">#ramsey-theory</span><span class="tag">#sat</span><span class="tag">#arxiv</span></div>
+  <div class="card-footer">
+    <span class="source-note">Source: Z. Chen, L. Zhu &amp; F. Long (arXiv:2610.31362, Oct 2026) (CC-BY-4.0)</span>
+    <div class="actions">
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/schur-number-s6/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/schur-number-s6/verify.py" target="_blank" rel="noopener">verify.py</a>
+    </div>
+  </div>
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="additive-combinatorics" data-status="open" data-search="sumfree-partition-zmod-3 maximum 3-colorable sum-free subset of z/nz mathematics additive-combinatorics lean4-proof tier1-machine let a(n) (oeis a396816) be the maximum cardinality of a subset a of z/nz that can be partitioned into three sum-free sets (no color class contains a, b, c with a + b = c mod n). exact values are certified for n = 2..40; a(41) and a general formula remain open. schur-numbers sum-free cyclic-groups sat oeis-a396816">
+  <div class="card-top">
+    <span class="domain-pill">Mathematics &middot; Additive Combinatorics</span>
+    <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-hard">hard</span>
     </div>
@@ -498,6 +729,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/README.md" target="_blank" rel="noopener">Maximum 3-Colorable Sum-Free Subset of Z/nZ</a></h3>
   <div class="problem-id"><code>problems/sumfree-partition-zmod-3/</code></div>
   <p class="card-summary">Let a(n) (OEIS A396816) be the maximum cardinality of a subset A of Z/nZ that can be partitioned into three sum-free sets (no color class contains a, b, c with a + b = c mod n). Exact values are certified for n = 2..40; a(41) and a general formula remain open.</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>Exact n = 2..40 certified; a(41) and closed form open</dd>
@@ -511,15 +743,14 @@
   <div class="card-footer">
     <span class="source-note">Source: OEIS A396816 &amp; queelius/oeis (A. R. Towell) (CC-BY-4.0 / OEIS)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/sumfree-partition-zmod-3/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
-</article><article class="card" data-domain="extremal-graph-theory" data-status="open" data-search="zarankiewicz-z-n-n1-3-4 zarankiewicz number z(12, 13; 3, 4) for k_{3,4}-free bipartite graphs extremal-graph-theory determine the exact zarankiewicz number z(12, 13; 3, 4) — the maximum number of 1s in a 12x13 0-1 matrix avoiding an all-ones 3x4 submatrix (equivalently oeis a006622(12) = z(12, 13; 3, 4) + 1). exact values are certified through n = 11 (z(11, 12; 3, 4) = 84). zarankiewicz bipartite extremal-graphs sat oeis-a006622">
+</article><article class="card" data-track="mathematics" data-verif="lean4-proof" data-domain="extremal-graph-theory" data-status="open" data-search="zarankiewicz-z-n-n1-3-4 zarankiewicz number z(12, 13; 3, 4) for k_{3,4}-free bipartite graphs mathematics extremal-graph-theory lean4-proof tier1-machine determine the exact zarankiewicz number z(12, 13; 3, 4) — the maximum number of 1s in a 12x13 0-1 matrix avoiding an all-ones 3x4 submatrix (equivalently oeis a006622(12) = z(12, 13; 3, 4) + 1). exact values are certified through n = 11 (z(11, 12; 3, 4) = 84). zarankiewicz bipartite extremal-graphs sat oeis-a006622">
   <div class="card-top">
-    <span class="domain-pill">Extremal Graph Theory</span>
+    <span class="domain-pill">Mathematics &middot; Extremal Graph Theory</span>
     <div class="badges">
+      <span class="badge verif-lean4-proof" title="tier1-machine">Lean 4 Proof</span>
       <span class="badge status-open">open</span>
       <span class="badge diff-frontier">frontier</span>
     </div>
@@ -527,6 +758,7 @@
   <h3 class="card-title"><a href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/README.md" target="_blank" rel="noopener">Zarankiewicz Number z(12, 13; 3, 4) for K_{3,4}-Free Bipartite Graphs</a></h3>
   <div class="problem-id"><code>problems/zarankiewicz-z-n-n1-3-4/</code></div>
   <p class="card-summary">Determine the exact Zarankiewicz number z(12, 13; 3, 4) — the maximum number of 1s in a 12x13 0-1 matrix avoiding an all-ones 3x4 submatrix (equivalently OEIS A006622(12) = z(12, 13; 3, 4) + 1). Exact values are certified through n = 11 (z(11, 12; 3, 4) = 84).</p>
+  
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>Exact through n = 11: z(11,12;3,4)=84 (A006622(11)=85)</dd>
@@ -540,9 +772,7 @@
   <div class="card-footer">
     <span class="source-note">Source: OEIS A006622, House of Graphs &amp; Zenodo 10.5281/zenodo.19985042 (A. R. Towell) (CC-BY-4.0 / OEIS)</span>
     <div class="actions">
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/Statement.lean" target="_blank" rel="noopener">Statement.lean</a>
-      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/explore.py" target="_blank" rel="noopener">explore.py</a>
+      <a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/README.md" target="_blank" rel="noopener">README</a><a class="action-link primary" href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/Statement.lean" target="_blank" rel="noopener">Statement.lean</a><a class="action-link" href="https://github.com/queelius/computational-frontier/blob/main/problems/zarankiewicz-z-n-n1-3-4/explore.py" target="_blank" rel="noopener">explore.py</a>
     </div>
   </div>
 </article>
@@ -550,7 +780,7 @@
 
       <section id="contributors">
         <h2>Contributors &amp; Verified Results Board</h2>
-        <div class="empty-board"><strong>Board open for first verified resolutions.</strong> Pick any open problem below, check open PRs, and submit a Lean 4 proof or verified frontier certificate via pull request to claim the first entry on this board.</div>
+        <div class="table-wrap"><table><thead><tr><th>Problem</th><th>Contributor</th><th>Kind</th><th>Result</th><th>Date</th><th>Link</th></tr></thead><tbody><tr><td><code>hales-jewett-rabung</code></td><td>Alexander Richard Towell (<code>@queelius</code>) (Antigravity + 60-core C++20 bitset-prefix search)</td><td><span class="badge badge-kind">lower-bound</span></td><td>Improved 9 rows of arXiv:2611.22205 Table 1 (independently verified over 207,627 translates): HJ(8,3)&gt;=73328 (+10926), HJ(11,2)&gt;=40232 (+8058), HJ(10,2)&gt;=19584 (+3922), HJ(7,3)&gt;=22370 (+2526), HJ(9,2)&gt;=9222 (+1938), HJ(6,3)&gt;=6692 (+492), HJ(6,4)&gt;=31478 (+8), HJ(7,2)&gt;=1368 (+6), HJ(8,2)&gt;=3362 (+2).</td><td>2026-12-08</td><td>—</td></tr></tbody></table></div>
       </section>
     </main>
 
@@ -564,22 +794,25 @@
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');
       const cards = document.querySelectorAll('.card');
-      let activeDomain = 'all';
+      const state = { track: 'all', verif: 'all' };
 
       function apply() {
         const q = (search.value || '').trim().toLowerCase();
         cards.forEach(card => {
-          const domOk = activeDomain === 'all' || card.dataset.domain === activeDomain;
+          const trackOk = state.track === 'all' || card.dataset.track === state.track;
+          const verifOk = state.verif === 'all' || card.dataset.verif === state.verif;
           const qOk = !q || card.dataset.search.includes(q);
-          card.classList.toggle('hidden', !(domOk && qOk));
+          card.classList.toggle('hidden', !(trackOk && verifOk && qOk));
         });
       }
 
       buttons.forEach(btn => {
         btn.addEventListener('click', () => {
-          buttons.forEach(b => b.classList.remove('active'));
+          const group = btn.dataset.filterGroup;
+          document.querySelectorAll(`.filter-btn[data-filter-group="${group}"]`)
+            .forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          activeDomain = btn.dataset.domain;
+          state[group] = btn.dataset.value;
           apply();
         });
       });

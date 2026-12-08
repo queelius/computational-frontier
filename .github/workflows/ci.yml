@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   protected-paths-guard:
-    name: Guard Protected Infrastructure
+    name: Guard Protected Infrastructure & Problem Contracts
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -22,7 +22,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Reject external PRs modifying protected files
+      - name: Reject external PRs modifying protected infrastructure files
         env:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
@@ -38,15 +38,15 @@ jobs:
           CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           echo "Changed files in external PR:"
           echo "$CHANGED"
-          FORBIDDEN=$(echo "$CHANGED" | grep -E '^(\.github/|AGENTS\.md$|docs/join\.txt$|scripts/|schemas/|lean-toolchain$|LICENSE$|LICENSING\.md$|NOTICE$)' || true)
+          FORBIDDEN=$(echo "$CHANGED" | grep -E '^(\.github/|AGENTS\.md$|docs/join\.txt$|docs/VALIDATION\.md$|scripts/|schemas/|lean-toolchain$|LICENSE$|LICENSING\.md$|NOTICE$)' || true)
           if [ -n "$FORBIDDEN" ]; then
             echo "::error::External PRs must not modify protected infrastructure files:"
             echo "$FORBIDDEN"
             exit 1
           fi
-          echo "OK: no protected files modified by external PR."
+          echo "OK: no protected infrastructure files modified by external PR."
 
-      - name: Reject external PRs that change existing statements or their targets
+      - name: Reject external PRs modifying existing problem contracts, verifiers, or pinned data
         env:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
@@ -56,33 +56,42 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$PR_AUTHOR" = "queelius" ]; then
-            echo "Owner internal PR; statement check bypassed."
+            echo "Owner internal PR; problem contract check bypassed."
             exit 0
           fi
-          # New problems may add a Statement.lean; existing ones are what proofs are checked against.
-          CHANGED=$(git diff --name-only --diff-filter=MDR "$BASE_SHA" "$HEAD_SHA" -- 'problems/*/Statement.lean')
+          # New problems may add their own Statement.lean, verify.py, schema.answer.json, and data/**;
+          # existing ones are frozen contracts that contributions are checked against.
+          CHANGED=$(git diff --name-only --diff-filter=MDR "$BASE_SHA" "$HEAD_SHA" -- \
+            'problems/*/Statement.lean' \
+            'problems/*/verify.py' \
+            'problems/*/schema.answer.json' \
+            'problems/*/data/**')
           if [ -n "$CHANGED" ]; then
-            echo "::error::External PRs must not modify existing Statement.lean files:"
+            echo "::error::External PRs must not modify existing statements, verifiers, answer schemas, or pinned data:"
             echo "$CHANGED"
             exit 1
           fi
           python3 - <<'PY'
           import json, os, subprocess
           base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
-          def targets(rev, path):
+          PROTECTED_FIELDS = ("lean_targets", "verification", "non_claims")
+          def read_fields(rev, path):
               blob = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
-              return json.loads(blob.stdout).get("lean_targets") if blob.returncode == 0 else None
+              if blob.returncode != 0:
+                  return None
+              doc = json.loads(blob.stdout)
+              return {k: doc.get(k) for k in PROTECTED_FIELDS}
           paths = subprocess.run(["git", "ls-tree", "-r", "--name-only", base, "--", "problems/"],
                                  capture_output=True, text=True, check=True).stdout.split()
-          bad = [p for p in paths if p.endswith("/problem.json") and targets(base, p) != targets(head, p)]
+          bad = [p for p in paths if p.endswith("/problem.json") and read_fields(base, p) != read_fields(head, p)]
           if bad:
-              print("::error::External PRs must not change lean_targets of existing problems:", *bad)
+              print("::error::External PRs must not change protected fields (lean_targets, verification, non_claims) of existing problems:", *bad)
               raise SystemExit(1)
-          print("OK: existing statements and lean_targets unchanged.")
+          print("OK: existing problem contracts, verifiers, pinned data, and protected metadata unchanged.")
           PY
 
   validate-and-test:
-    name: Validate Schema, Proof Hygiene, Site Sync & Tests
+    name: Validate Schema, Verifiers, Lean Hygiene, Site Sync & Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -102,8 +111,8 @@ jobs:
             | sh -s -- -y --default-toolchain "$(cat lean-toolchain)"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Validate problems, Lean statements and targets, hygiene, and privacy rules
-        run: python3 scripts/validate.py --lean
+      - name: Validate problems, Lean statements, data pins, verifiers, and privacy rules
+        run: python3 scripts/validate.py --lean --verifiers
 
       - name: Check deterministic README and static site generation
         run: python3 scripts/build_site.py --check

@@ -1,0 +1,189 @@
+{
+  "contributor": "Alexander Richard Towell",
+  "handle": "queelius",
+  "date": "2026-12-08",
+  "ai_assistance": "Antigravity (search design, C++20 bitset-prefix elimination engine, independent Python verification)",
+  "method": "Doubled-bitset prefix elimination (A)-(C) with greedy/coordinate-descent prefix minimizer on 60 CPU threads",
+  "certificates": [
+    {
+      "t": 6,
+      "r": 3,
+      "p": 6691,
+      "g": 2,
+      "S": [
+        0,
+        1,
+        909,
+        2435,
+        3343,
+        3344
+      ],
+      "previous_p": 6199,
+      "hj_lower_bound": 6692,
+      "kappa_ow_lower_bound": 6690,
+      "gain": 492
+    },
+    {
+      "t": 6,
+      "r": 4,
+      "p": 31477,
+      "g": 6,
+      "S": [
+        0,
+        1,
+        979,
+        6850,
+        17795,
+        25608
+      ],
+      "previous_p": 31469,
+      "hj_lower_bound": 31478,
+      "kappa_ow_lower_bound": 31476,
+      "gain": 8
+    },
+    {
+      "t": 7,
+      "r": 2,
+      "p": 1367,
+      "g": 5,
+      "S": [
+        0,
+        1,
+        208,
+        668,
+        853,
+        1187,
+        1230
+      ],
+      "previous_p": 1361,
+      "hj_lower_bound": 1368,
+      "kappa_ow_lower_bound": 1366,
+      "gain": 6
+    },
+    {
+      "t": 7,
+      "r": 3,
+      "p": 22369,
+      "g": 11,
+      "S": [
+        0,
+        1,
+        6542,
+        17167,
+        18707,
+        20359,
+        21886
+      ],
+      "previous_p": 19843,
+      "hj_lower_bound": 22370,
+      "kappa_ow_lower_bound": 22368,
+      "gain": 2526
+    },
+    {
+      "t": 8,
+      "r": 2,
+      "p": 3361,
+      "g": 22,
+      "S": [
+        0,
+        1,
+        47,
+        1269,
+        1616,
+        1654,
+        2174,
+        3111
+      ],
+      "previous_p": 3359,
+      "hj_lower_bound": 3362,
+      "kappa_ow_lower_bound": 3360,
+      "gain": 2
+    },
+    {
+      "t": 8,
+      "r": 3,
+      "p": 73327,
+      "g": 3,
+      "S": [
+        0,
+        1,
+        4940,
+        52371,
+        56606,
+        59278,
+        70093,
+        70716
+      ],
+      "previous_p": 62401,
+      "hj_lower_bound": 73328,
+      "kappa_ow_lower_bound": 73326,
+      "gain": 10926
+    },
+    {
+      "t": 9,
+      "r": 2,
+      "p": 9221,
+      "g": 2,
+      "S": [
+        0,
+        1,
+        289,
+        4110,
+        4183,
+        5705,
+        5923,
+        8031,
+        9126
+      ],
+      "previous_p": 7283,
+      "hj_lower_bound": 9222,
+      "kappa_ow_lower_bound": 9220,
+      "gain": 1938
+    },
+    {
+      "t": 10,
+      "r": 2,
+      "p": 19583,
+      "g": 5,
+      "S": [
+        0,
+        1,
+        1131,
+        2730,
+        2805,
+        8156,
+        11713,
+        17084,
+        17770,
+        19409
+      ],
+      "previous_p": 15661,
+      "hj_lower_bound": 19584,
+      "kappa_ow_lower_bound": 19582,
+      "gain": 3922
+    },
+    {
+      "t": 11,
+      "r": 2,
+      "p": 40231,
+      "g": 3,
+      "S": [
+        0,
+        1,
+        21106,
+        21303,
+        21760,
+        23449,
+        25435,
+        26147,
+        29770,
+        32637,
+        38788
+      ],
+      "previous_p": 32173,
+      "hj_lower_bound": 40232,
+      "kappa_ow_lower_bound": 40230,
+      "gain": 8058
+    }
+  ]
+}

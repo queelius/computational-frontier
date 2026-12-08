@@ -1,0 +1,6 @@
+{
+  "description": "SHA-256 pinned CDC NHSN USA weekly historical calibration slice (104 weeks).",
+  "files": {
+    "data/nhsn_usa_weekly.json": "76a1b1064a3c9a393cf0f8b3dd7e16f542183ec5ecec767dc2e60faa1437f991"
+  }
+}

@@ -1,7 +1,9 @@
 {
   "id": "pg24-nonincidence-rect-cover",
   "title": "Minimum Non-Incidence Rectangle Cover of the Projective Plane PG(2, 4)",
+  "track": "mathematics",
   "domain": "finite-geometry",
+  "domain_label": "Finite Geometry & Complexity",
   "status": "open",
   "difficulty": "hard",
   "summary": "Determine the exact minimum number of monochromatic 0-rectangles (bicliques in the non-incidence bipartite graph) required to cover all 336 non-incident point-line pairs of the 21x21 projective plane PG(2, 4). Adapted from public Apache-2.0 projective-plane complexity benchmarks on pequalnp.com.",
@@ -9,6 +11,10 @@
     "label": "PG(2,2) = 7, PG(2,3) <= 13; exact cover number for PG(2,4) (21x21, 336 pairs) open",
     "small_terms": "q=2 (7x7, 28 non-inc): trivial ub 7; q=3 (13x13, 117 non-inc): trivial ub 13; q=4 (21x21, 336 non-inc): trivial ub 21",
     "open_target": "Establish the exact minimum non-incidence rectangle cover number of PG(2, 4) with a verified cover witness and Lean 4 lower-bound proof."
+  },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
   },
   "lean_statement": "Statement.lean",
   "lean_targets": [
@@ -20,11 +26,19 @@
     {
       "decl": "ComputationalFrontier.PG24NonIncidenceRectCover.exact_cover_pg24",
       "role": "exact",
-      "holes": ["ComputationalFrontier.PG24NonIncidenceRectCover.answer"]
+      "holes": [
+        "ComputationalFrontier.PG24NonIncidenceRectCover.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["projective-planes", "rectangle-cover", "biclique-cover", "communication-complexity", "pequalnp"],
+  "tags": [
+    "projective-planes",
+    "rectangle-cover",
+    "biclique-cover",
+    "communication-complexity",
+    "pequalnp"
+  ],
   "references": [
     {
       "label": "open-goat/pequalnp-proofs (Apache-2.0)",

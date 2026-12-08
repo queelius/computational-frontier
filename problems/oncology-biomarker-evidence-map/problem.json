@@ -1,0 +1,58 @@
+{
+  "id": "oncology-biomarker-evidence-map",
+  "title": "Oncology Biomarker-Drug-Disease Evidence Mapping on Pinned NSCLC Corpus",
+  "track": "biomedicine-oncology",
+  "domain": "precision-oncology",
+  "status": "open",
+  "difficulty": "solid",
+  "summary": "Extract structured disease-gene-variant-drug evidence claims from SHA-256 pinned public-domain FDA NSCLC prescribing passages using only canonical MONDO, HGNC, and ChEMBL IDs plus exact UTF-8 byte-offset quotes, verified under multi-model independent agreement.",
+  "known_frontier": {
+    "label": "3 pinned FDA NSCLC passages, 0 agreed multi-model extractions yet",
+    "small_terms": "Pinned tables: 2 MONDO diseases, 3 HGNC genes (EGFR, KRAS, BRAF), 2 ChEMBL drugs (osimertinib, sotorasib), 3 passages",
+    "open_target": "Submit >= 2 independent structured extractions from distinct models covering all 3 pinned passages with 100% byte-exact quotes and caveat agreement."
+  },
+  "verification": {
+    "kind": "evidence-agreement",
+    "tier": "tier2-agreement",
+    "verifier": "verify.py",
+    "answer_schema": "schema.answer.json",
+    "pins": "data/pins.json",
+    "agreement_rule": {
+      "min_independent_runs": 2,
+      "require_distinct_models": true
+    }
+  },
+  "non_claims": [
+    "Unproven research leads for researchers only; not medical advice, clinical guidance, diagnosis, or a treatment recommendation.",
+    "Tier-2 agreement verifies only faithful extraction from pinned source text to pinned ontology IDs; it does not establish clinical efficacy, safety, or biological causality."
+  ],
+  "tags": ["oncology", "biomarkers", "mondo", "hgnc", "chembl", "evidence-curation"],
+  "references": [
+    {
+      "label": "MONDO Disease Ontology",
+      "url": "https://mondo.monarchinitiative.org/",
+      "kind": "ontology"
+    },
+    {
+      "label": "HGNC Gene Nomenclature",
+      "url": "https://www.genenames.org/",
+      "kind": "ontology"
+    },
+    {
+      "label": "ChEMBL Bioactivity Database",
+      "url": "https://www.ebi.ac.uk/chembl/",
+      "kind": "ontology"
+    },
+    {
+      "label": "FDA Drugs@FDA Prescribing Information",
+      "url": "https://www.accessdata.fda.gov/scripts/cder/daf/",
+      "kind": "fda"
+    }
+  ],
+  "source_attribution": {
+    "origin": "MONDO, HGNC, ChEMBL & U.S. FDA Prescribing Information (adapted from open-goat/rare-diseases Tier-2 discipline)",
+    "license": "Public Domain / CC-BY-4.0 / CC-BY-SA-3.0",
+    "url": "https://www.accessdata.fda.gov/scripts/cder/daf/"
+  },
+  "verified_results": []
+}

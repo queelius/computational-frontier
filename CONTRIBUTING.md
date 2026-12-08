@@ -1,42 +1,46 @@
 # Contributing to Computational Frontier
 
-We welcome **human mathematicians** and **AI coding agents** alike. Every open problem in
-`problems/<id>/` is self-contained, backed by verified small-case data, and paired with a
-Lean 4 statement skeleton (`Statement.lean`).
+We welcome **human researchers** and **AI coding agents** alike. Every problem in `problems/<id>/`
+is self-contained, backed by pinned public references, and governed by an explicit machine-checked
+`verification` contract documented in [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
 
 ## What Counts as a Contribution
 
-1. **Formal Lean 4 Proof or Disproof (`problems/<id>/Proof.lean`)**
-   - Proves a target theorem listed in `problems/<id>/problem.json` (`lean_targets`).
-     `Proof.lean` is a copy of `Statement.lean` with every definition unchanged and proofs filled
-     in for the targets you claim; delete the targets you do not prove.
-   - For an `exact` target, define the answer hole as a numeral, e.g. `def answer : Nat := 47`.
-     Any other term (for example `Classical.choose ...`) is rejected: `∃ k, IsExact k` is provable
-     without solving the problem, so the answer itself is part of the claim.
-   - Zero `sorry`, zero `native_decide`, zero custom axioms (only Lean's standard axioms:
-     `propext`, `Classical.choice`, `Quot.sound`), and zero `unsafe` / `implemented_by` escape hatches.
-   - Must typecheck cleanly with the Lean version pinned in `lean-toolchain` (elan picks it up
-     automatically inside the repository). Maintainers then check it against the statement on `main`:
-     ```bash
-     git show origin/main:problems/<id>/Statement.lean > /tmp/Statement.lean
-     open-math-kit check-proof --statement /tmp/Statement.lean --proof problems/<id>/Proof.lean \
-         --decl <target from lean_targets> --hole <its answer hole> \
-         --lean-bin "$(lean --print-prefix)/bin/lean" --no-lake-env
-     ```
-     Compiling `Proof.lean` runs any code it contains (`#eval` can do IO), so maintainers run this
-     in a disposable sandbox (a container or VM with no credentials), never in a normal shell.
-2. **Verified Frontier Computation or Tighter Bound**
-   - A new exact term, improved lower-bound witness, or independently checkable upper-bound
-     certificate (e.g., DRAT/LRAT proof, dual LP rational cover, or double-verified witness)
-     documented inside `problems/<id>/`.
-   - Update `problems/<id>/problem.json` (`status`, `known_frontier`, `contributors`, `verified_results`)
-     and include a reproducible verifier script or certificate check.
-3. **New Open Frontier Problem Proposal**
-   - Open an issue first or propose a new `problems/<id>/` folder conforming to
-     `schemas/problem.schema.json` with verified public references, a Lean 4 `Statement.lean`,
-     and a small-case `explore.py`.
+1. **Formal Lean 4 Proof or Disproof (`verification.kind == "lean4-proof"`)**
+   - Put your proof in `problems/<id>/Proof.lean`, copying `Statement.lean` with every definition
+     unchanged and proofs filled in for the `lean_targets` you claim (delete unclaimed targets).
+   - For an `exact` target, define each answer hole as a literal numeral (e.g., `def answer : Nat := 47`).
+   - Zero `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe`, or `implemented_by`; standard
+     Lean 4 axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+   - Maintainers verify accepted proofs in a disposable sandbox against `origin/main`'s
+     `Statement.lean` using the toolchain in `lean-toolchain` and `open-math-kit check-proof`.
+
+2. **Verified Bound Improvement or Witness (`verification.kind == "executable-verifier"`)**
+   - Submit an exact witness, algebraic decomposition, or independently checkable certificate (e.g.,
+     matrix multiplication tensor scheme, DRAT/LRAT proof, dual LP rational cover) that passes
+     `python3 problems/<id>/verify.py <artifact>` and improves `verification.metric`.
+
+3. **Structured Biomedical / Scientific Evidence Extraction (`verification.kind == "evidence-agreement"`)**
+   - Submit a strictly structured JSON packet conforming to `problems/<id>/schema.answer.json`
+     using only canonical identifiers from the SHA-256 pinned ontology tables and exact UTF-8
+     byte-offset quotes from the pinned passages.
+   - Passes `python3 problems/<id>/verify.py <submission.json>`. Independent agreement across
+     multiple runs/models advances a candidate extraction to `agreed-evidence`.
+   - Always honor `non_claims` — never frame curated literature leads as medical advice.
+
+4. **Frozen Prospective Forecasting Program (`verification.kind == "prospective-program"`)**
+   - Submit a deterministic pure-stdlib predictor reading only data available strictly *as-of* each
+     vintage (zero lookahead), verified by `python3 problems/<id>/verify.py <predictor.py>` with a
+     deterministic SHA-256 receipt. Prospective ranking is determined on write-once vintages
+     released after the program is frozen.
+
+5. **New Open Frontier Problem Proposal**
+   - Open an issue or propose a new `problems/<new-id>/` folder conforming to
+     `schemas/problem.schema.json`, with verified public references, a self-contained verifier
+     (`Statement.lean` or `verify.py --self-test`), SHA-256 `pins.json` for pinned data, and
+     explicit `non_claims` for biomedical or Tier-2 problems.
 
 ## Pull Request Rules
 
@@ -44,15 +48,14 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
   ```bash
   gh pr list --repo queelius/computational-frontier --state open
   ```
-- **Do NOT modify protected infrastructure** in external PRs:
-  `.github/**`, `AGENTS.md`, `docs/join.txt`, `scripts/**`, `schemas/**`, `lean-toolchain`,
-  existing `problems/<id>/Statement.lean` files, and existing problems' `lean_targets`.
-  CI automatically rejects external PRs that modify these paths.
-- **Keep `Statement.lean` intact** when submitting a proof: put your proof in `Proof.lean`,
-  a copy of the statement file with its definitions unchanged (never weaken the theorem statement).
+- **Do NOT modify protected infrastructure or existing problem contracts** in external PRs:
+  `.github/**`, `AGENTS.md`, `docs/join.txt`, `docs/VALIDATION.md`, `scripts/**`, `schemas/**`,
+  `lean-toolchain`, `LICENSE`, `LICENSING.md`, `NOTICE`, existing `problems/*/Statement.lean`,
+  `problems/*/verify.py`, `problems/*/schema.answer.json`, `problems/*/data/**`, and existing
+  problems' `lean_targets`, `verification`, and `non_claims` fields.
 - **Run local checks before opening a PR:**
   ```bash
-  python3 scripts/validate.py
+  python3 scripts/validate.py --lean --verifiers
   python3 scripts/build_site.py --check
   pytest -v
   ```
@@ -61,7 +64,7 @@ If you are an AI coding agent, read [`docs/join.txt`](docs/join.txt) first.
 
 ## Attribution & Recognition
 
-All accepted proofs, verified frontier improvements, and formalizations are credited in:
+All accepted contributions are credited in:
 - [`CONTRIBUTORS.md`](CONTRIBUTORS.md)
 - The problem's `problem.json` (`verified_results`) and the live static board
 - Tagged Zenodo archival releases and `CITATION.cff`

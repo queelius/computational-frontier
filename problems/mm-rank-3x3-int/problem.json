@@ -1,0 +1,56 @@
+{
+  "id": "mm-rank-3x3-int",
+  "title": "Noncommutative Bilinear Tensor Rank of 3x3 Matrix Multiplication over Z",
+  "track": "computer-science",
+  "domain": "tensor-complexity",
+  "status": "open",
+  "difficulty": "frontier",
+  "summary": "Improve the 50-year-old exact bilinear rank upper bound R_Z(<3,3,3>) <= 23 (Laderman 1976) for noncommutative 3x3 matrix multiplication over the integers, where the best known lower bound is 19 (Blaser 2003) and flip-graph search has recently mapped vast rank-23 components without breaking 22.",
+  "known_frontier": {
+    "label": "19 <= R_Z(<3,3,3>) <= 23 (Blaser 2003; Laderman 1976)",
+    "small_terms": "R(<2,2,2>) = 7 (Strassen 1969); R_Z(<3,3,3>) in [19, 23]; R_C(<4,4,4>) <= 48 (2025)",
+    "open_target": "Exhibit an exact integer bilinear decomposition of <3,3,3> with rank <= 22 passing verify.py across all 729 tensor basis entries."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "tier": "tier1-machine",
+    "verifier": "verify.py",
+    "pins": "data/pins.json",
+    "metric": {
+      "name": "bilinear_rank_Z",
+      "direction": "minimize",
+      "baseline": 23,
+      "target": 22
+    }
+  },
+  "explore_script": "explore.py",
+  "tags": ["matrix-multiplication", "tensor-rank", "flip-graph", "arxiv", "algorithms"],
+  "references": [
+    {
+      "label": "Laderman (1976) Bull. AMS",
+      "url": "https://doi.org/10.1090/S0002-9904-1976-13988-2",
+      "kind": "paper"
+    },
+    {
+      "label": "Blaser (2003) J. Complexity",
+      "url": "https://doi.org/10.1016/S0885-064X(02)00007-9",
+      "kind": "paper"
+    },
+    {
+      "label": "Kauers, Moosbauer & Wood (arXiv:2510.19787)",
+      "url": "https://arxiv.org/abs/2510.19787",
+      "kind": "arxiv"
+    },
+    {
+      "label": "Kauers & Moosbauer (arXiv:2602.11041)",
+      "url": "https://arxiv.org/abs/2602.11041",
+      "kind": "arxiv"
+    }
+  ],
+  "source_attribution": {
+    "origin": "Laderman (1976) & arXiv flip-graph literature (arXiv:2510.19787, arXiv:2602.11041)",
+    "license": "Apache-2.0 / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2510.19787"
+  },
+  "verified_results": []
+}

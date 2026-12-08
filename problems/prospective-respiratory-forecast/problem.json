@@ -1,0 +1,47 @@
+{
+  "id": "prospective-respiratory-forecast",
+  "title": "Prospective U.S. Weekly Influenza Hospitalization Forecasting (CDC NHSN)",
+  "track": "empirical-science",
+  "domain": "epidemiology-forecasting",
+  "status": "active",
+  "difficulty": "hard",
+  "summary": "Submit a frozen, deterministic, pure-stdlib probabilistic forecasting program for U.S. weekly confirmed influenza hospital admissions (CDC NHSN HRD) across horizons h=1..4 weeks, scored strictly as-of with zero lookahead via floored log score (epsilon=0.01) and SHA-256 receipts.",
+  "known_frontier": {
+    "label": "Frozen persistence diffusion baseline calibrated on 104-week CDC NHSN USA slice (2024-10-26..2026-10-17)",
+    "small_terms": "16 log-spaced bins; horizons [1, 2, 3, 4]; resolution_lag=4 weeks; floored log score epsilon=0.01",
+    "open_target": "Submit a frozen causal predictor beating baseline_predictor.py on rolling calibration and prospective post-freeze CDC NHSN vintages."
+  },
+  "verification": {
+    "kind": "prospective-program",
+    "tier": "tier1-prospective",
+    "verifier": "verify.py",
+    "baseline_program": "baseline_predictor.py",
+    "scoring_rule": "floored-log-score",
+    "horizons": [1, 2, 3, 4],
+    "resolution_lag": 4,
+    "pins": "data/pins.json"
+  },
+  "non_claims": [
+    "Historical backtest scores on the pinned 104-week slice are calibration only; genuine prospective skill is established solely on write-once CDC NHSN vintages published after program freeze.",
+    "Forecast outputs are empirical research benchmarks only and are not public-health directives or medical advice."
+  ],
+  "tags": ["forecasting", "epidemiology", "cdc-nhsn", "proper-scoring", "prospective"],
+  "references": [
+    {
+      "label": "CDC NHSN Weekly HRD Dataset (ua7e-t2fy)",
+      "url": "https://data.cdc.gov/resource/ua7e-t2fy",
+      "kind": "dataset"
+    },
+    {
+      "label": "CDC NHSN HRD Preliminary Dataset (mpgq-jmmr)",
+      "url": "https://data.cdc.gov/resource/mpgq-jmmr",
+      "kind": "dataset"
+    }
+  ],
+  "source_attribution": {
+    "origin": "U.S. CDC NHSN HRD (Public Domain) & science.me prospective vintage protocol",
+    "license": "Public Domain / Apache-2.0",
+    "url": "https://data.cdc.gov/resource/ua7e-t2fy"
+  },
+  "verified_results": []
+}

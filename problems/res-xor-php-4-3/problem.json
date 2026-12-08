@@ -1,6 +1,7 @@
 {
   "id": "res-xor-php-4-3",
   "title": "Exact Minimum Res(XOR) Refutation Length for PHP(4, 3)",
+  "track": "mathematics",
   "domain": "proof-complexity",
   "status": "open",
   "difficulty": "solid",
@@ -9,6 +10,10 @@
     "label": "Exact minimum Res(XOR) length for PHP(4, 3) open; PHP(3, 2) warm-up included",
     "small_terms": "PHP(2,1): 3 clauses; PHP(3,2): 9 clauses (6 vars); PHP(4,3): 22 clauses (12 vars)",
     "open_target": "Exhibit a shortest Res(XOR) refutation of PHP(4, 3) and prove in Lean 4 that no strictly shorter Res(XOR) refutation exists."
+  },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
   },
   "lean_statement": "Statement.lean",
   "lean_targets": [
@@ -20,11 +25,19 @@
     {
       "decl": "ComputationalFrontier.ResXorPHP43.exact_min_res_xor_php_4_3",
       "role": "exact",
-      "holes": ["ComputationalFrontier.ResXorPHP43.answer"]
+      "holes": [
+        "ComputationalFrontier.ResXorPHP43.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["proof-complexity", "res-xor", "pigeonhole", "lean4", "pequalnp"],
+  "tags": [
+    "proof-complexity",
+    "res-xor",
+    "pigeonhole",
+    "lean4",
+    "pequalnp"
+  ],
   "references": [
     {
       "label": "open-goat/pequalnp-proofs (ProofComplexityLin.lean, Apache-2.0)",

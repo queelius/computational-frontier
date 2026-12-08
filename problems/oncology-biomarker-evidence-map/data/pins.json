@@ -1,0 +1,9 @@
+{
+  "description": "SHA-256 pinned ontology slices (MONDO, HGNC, ChEMBL) and public-domain FDA label passages.",
+  "files": {
+    "data/diseases.jsonl": "2d8df3df1e678801647dd15b437de3def28ad507c5cdcd7cacb333b7e032a281",
+    "data/genes.jsonl": "61ec912718bd57c84b63564cd1e7a4739079e81261c65babe84a13de28e341e4",
+    "data/drugs.jsonl": "2cdb29e0259a7e7abf90f418f96cda01e24eec8255f0aebce97e81b488c6b1fd",
+    "data/passages.jsonl": "c91f9cf795fa58bc33a0df202a9e7c53c12ed301a72698344b431ed447a5976a"
+  }
+}

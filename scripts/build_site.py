@@ -5,6 +5,7 @@ Outputs:
   - README.md (regenerates block between AUTOGEN:problems BEGIN / END)
   - site/index.html (zero-dependency dark-mode interactive problem board)
   - site/join.txt (copied verbatim from docs/join.txt)
+  - site/VALIDATION.md (copied verbatim from docs/VALIDATION.md)
   - site/problems.json (machine-readable problem index for agents & scripts)
   - site/.nojekyll
 """
@@ -22,16 +23,40 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BEGIN_MARKER = "<!-- AUTOGEN:problems BEGIN -->"
 END_MARKER = "<!-- AUTOGEN:problems END -->"
 
-DOMAIN_LABELS = {
-    "combinatorial-optimization": "Combinatorial Optimization",
-    "additive-combinatorics": "Additive Combinatorics",
-    "extremal-graph-theory": "Extremal Graph Theory",
-    "combinatorial-games": "Combinatorial Games",
-    "algebraic-graph-theory": "Algebraic Graph Theory",
-    "boolean-complexity": "Boolean Complexity",
-    "finite-geometry": "Finite Geometry & Complexity",
-    "proof-complexity": "Proof Complexity",
+TRACK_LABELS = {
+    "mathematics": "Mathematics",
+    "computer-science": "Computer Science",
+    "biomedicine-oncology": "Biomedicine & Oncology",
+    "empirical-science": "Empirical Science",
 }
+
+VERIFICATION_LABELS = {
+    "lean4-proof": "Lean 4 Proof",
+    "executable-verifier": "Executable Verifier",
+    "evidence-agreement": "Evidence Agreement",
+    "prospective-program": "Prospective Program",
+}
+
+
+def format_slug_label(slug: str) -> str:
+    """Derive a readable title-case label from a kebab-case slug."""
+    return " ".join(part.capitalize() for part in slug.split("-") if part)
+
+
+def get_domain_label(problem: dict[str, Any]) -> str:
+    """Return explicit domain_label if set, otherwise derive from the domain slug."""
+    explicit = problem.get("domain_label")
+    if isinstance(explicit, str) and explicit:
+        return explicit
+    return format_slug_label(problem["domain"])
+
+
+def get_track_label(track: str) -> str:
+    return TRACK_LABELS.get(track, format_slug_label(track))
+
+
+def get_verification_label(kind: str) -> str:
+    return VERIFICATION_LABELS.get(kind, format_slug_label(kind))
 
 
 def load_problems(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
@@ -43,24 +68,27 @@ def load_problems(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
             continue
         data = json.loads(pjson.read_text(encoding="utf-8"))
         records.append(data)
-    records.sort(key=lambda r: r["id"])
+    records.sort(key=lambda r: (r.get("track", ""), r["id"]))
     return records
 
 
 def render_readme_table(problems: list[dict[str, Any]]) -> str:
     lines = [
-        "| Problem | Domain | Status | Difficulty | Known Frontier | Open Target |",
-        "|---|---|---|---|---|---|",
+        "| Problem | Track | Verification | Status | Difficulty | Known Frontier | Open Target |",
+        "|---|---|---|---|---|---|---|",
     ]
     for p in problems:
         pid = p["id"]
-        domain = DOMAIN_LABELS.get(p["domain"], p["domain"])
+        track = get_track_label(p["track"])
+        vkind = f"`{p['verification']['kind']}`"
         status = f"`{p['status']}`"
         diff = f"`{p['difficulty']}`"
         frontier = p["known_frontier"]["label"].replace("|", "\\|")
         target = p["known_frontier"]["open_target"].replace("|", "\\|")
         link = f"[`{pid}`](problems/{pid}/README.md)"
-        lines.append(f"| {link} | {domain} | {status} | {diff} | {frontier} | {target} |")
+        lines.append(
+            f"| {link} | {track} | {vkind} | {status} | {diff} | {frontier} | {target} |"
+        )
     return "\n".join(lines)
 
 
@@ -74,9 +102,10 @@ def update_readme_content(readme_text: str, table_md: str) -> str:
 
 def render_site_html(problems: list[dict[str, Any]]) -> str:
     total = len(problems)
-    open_count = sum(1 for p in problems if p["status"] == "open")
-    solved_count = sum(1 for p in problems if p["status"] in ("proved", "disproved"))
-    domains = sorted({p["domain"] for p in problems})
+    open_count = sum(1 for p in problems if p["status"] in ("open", "active"))
+    solved_count = sum(1 for p in problems if p["status"] in ("proved", "disproved", "resolved"))
+    tracks = sorted({p["track"] for p in problems})
+    vkinds = sorted({p["verification"]["kind"] for p in problems})
 
     # Collect verified results across all problems
     verified_rows: list[str] = []
@@ -109,16 +138,23 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
         verified_html = (
             '<div class="empty-board">'
             "<strong>Board open for first verified resolutions.</strong> "
-            "Pick any open problem below, check open PRs, and submit a Lean 4 proof or verified "
-            "frontier certificate via pull request to claim the first entry on this board."
+            "Pick any open or active problem below, check open PRs, and submit a verified proof, "
+            "bound certificate, structured evidence packet, or prospective program via pull request."
             "</div>"
         )
 
-    domain_buttons = ['<button class="filter-btn active" data-domain="all">All Domains</button>']
-    for d in domains:
-        label = html.escape(DOMAIN_LABELS.get(d, d))
-        domain_buttons.append(
-            f'<button class="filter-btn" data-domain="{html.escape(d)}">{label}</button>'
+    track_buttons = ['<button class="filter-btn active" data-filter-group="track" data-value="all">All Tracks</button>']
+    for t in tracks:
+        label = html.escape(get_track_label(t))
+        track_buttons.append(
+            f'<button class="filter-btn" data-filter-group="track" data-value="{html.escape(t)}">{label}</button>'
+        )
+
+    verif_buttons = ['<button class="filter-btn active" data-filter-group="verif" data-value="all">All Verification</button>']
+    for vk in vkinds:
+        label = html.escape(get_verification_label(vk))
+        verif_buttons.append(
+            f'<button class="filter-btn" data-filter-group="verif" data-value="{html.escape(vk)}">{label}</button>'
         )
 
     cards: list[str] = []
@@ -126,8 +162,14 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
     for p in problems:
         pid = html.escape(p["id"])
         title = html.escape(p["title"])
+        track_key = html.escape(p["track"])
+        track_label = html.escape(get_track_label(p["track"]))
         domain_key = html.escape(p["domain"])
-        domain_label = html.escape(DOMAIN_LABELS.get(p["domain"], p["domain"]))
+        domain_label = html.escape(get_domain_label(p))
+        verif = p["verification"]
+        vkind = html.escape(verif["kind"])
+        vkind_label = html.escape(get_verification_label(verif["kind"]))
+        vtier = html.escape(verif["tier"])
         status = html.escape(p["status"])
         diff = html.escape(p["difficulty"])
         summary = html.escape(p["summary"])
@@ -142,20 +184,56 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
             f"{html.escape(r['label'])}</a>"
             for r in p["references"]
         )
-        explore_link = (
-            f'<a class="action-link" href="{repo_base}/{pid}/{html.escape(p["explore_script"])}" '
-            f'target="_blank" rel="noopener">explore.py</a>'
-            if p.get("explore_script")
-            else ""
-        )
+
+        # Build primary action links dynamically from verification contract
+        action_links = [
+            f'<a class="action-link" href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">README</a>'
+        ]
+        if p.get("lean_statement"):
+            ls = html.escape(p["lean_statement"])
+            action_links.append(
+                f'<a class="action-link primary" href="{repo_base}/{pid}/{ls}" target="_blank" rel="noopener">{ls}</a>'
+            )
+        if verif.get("verifier"):
+            vp = html.escape(verif["verifier"])
+            action_links.append(
+                f'<a class="action-link primary" href="{repo_base}/{pid}/{vp}" target="_blank" rel="noopener">{vp}</a>'
+            )
+        if verif.get("answer_schema"):
+            sp = html.escape(verif["answer_schema"])
+            action_links.append(
+                f'<a class="action-link" href="{repo_base}/{pid}/{sp}" target="_blank" rel="noopener">{sp}</a>'
+            )
+        if verif.get("baseline_program"):
+            bp = html.escape(verif["baseline_program"])
+            action_links.append(
+                f'<a class="action-link" href="{repo_base}/{pid}/{bp}" target="_blank" rel="noopener">{bp}</a>'
+            )
+        if p.get("explore_script"):
+            ep = html.escape(p["explore_script"])
+            action_links.append(
+                f'<a class="action-link" href="{repo_base}/{pid}/{ep}" target="_blank" rel="noopener">{ep}</a>'
+            )
+
+        non_claims = p.get("non_claims")
+        if non_claims:
+            nc_items = " ".join(html.escape(nc) for nc in non_claims)
+            non_claims_html = (
+                f'<div class="non-claims-banner"><strong>Non-claims:</strong> {nc_items}</div>'
+            )
+        else:
+            non_claims_html = ""
+
         search_blob = html.escape(
-            f"{p['id']} {p['title']} {p['domain']} {p['summary']} {' '.join(p['tags'])}".lower()
+            f"{p['id']} {p['title']} {p['track']} {p['domain']} {verif['kind']} {verif['tier']} "
+            f"{p['summary']} {' '.join(p['tags'])}".lower()
         )
         cards.append(
-            f"""<article class="card" data-domain="{domain_key}" data-status="{status}" data-search="{search_blob}">
+            f"""<article class="card" data-track="{track_key}" data-verif="{vkind}" data-domain="{domain_key}" data-status="{status}" data-search="{search_blob}">
   <div class="card-top">
-    <span class="domain-pill">{domain_label}</span>
+    <span class="domain-pill">{track_label} &middot; {domain_label}</span>
     <div class="badges">
+      <span class="badge verif-{vkind}" title="{vtier}">{vkind_label}</span>
       <span class="badge status-{status}">{status}</span>
       <span class="badge diff-{diff}">{diff}</span>
     </div>
@@ -163,6 +241,7 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
   <h3 class="card-title"><a href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">{title}</a></h3>
   <div class="problem-id"><code>problems/{pid}/</code></div>
   <p class="card-summary">{summary}</p>
+  {non_claims_html}
   <dl class="frontier-box">
     <dt>Known Frontier</dt>
     <dd>{frontier}</dd>
@@ -176,9 +255,7 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
   <div class="card-footer">
     <span class="source-note">Source: {origin} ({src_lic})</span>
     <div class="actions">
-      <a class="action-link" href="{repo_base}/{pid}/README.md" target="_blank" rel="noopener">README</a>
-      <a class="action-link primary" href="{repo_base}/{pid}/{html.escape(p['lean_statement'])}" target="_blank" rel="noopener">Statement.lean</a>
-      {explore_link}
+      {"".join(action_links)}
     </div>
   </div>
 </article>"""
@@ -189,8 +266,8 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Computational Frontier — Open Mathematics Problems for Humans &amp; AI Agents</title>
-  <meta name="description" content="Curated bite-sized open computational-frontier mathematics problems with small-case data, Lean 4 skeletons, and join.txt for humans and AI coding agents.">
+  <title>Computational Frontier — Open Verifiable Problems for Humans &amp; AI Agents</title>
+  <meta name="description" content="Curated bite-sized open problems across mathematics, computer science, biomedicine/oncology, and empirical science with machine-checked contracts and join.txt onboarding.">
   <style>
     :root {{
       --bg: #0b0f17;
@@ -204,6 +281,7 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
       --warn: #fbbf24;
       --danger: #f87171;
       --purple: #c084fc;
+      --teal: #2dd4bf;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }}
@@ -238,7 +316,7 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
     }}
     .lead {{
       color: var(--muted);
-      max-width: 78ch;
+      max-width: 82ch;
       font-size: 1.05rem;
       margin: 0 0 1.25rem;
     }}
@@ -302,11 +380,16 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
     }}
     .controls {{
       display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.35rem;
+    }}
+    .controls-row {{
+      display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1.25rem;
     }}
     .filters {{ display: flex; flex-wrap: wrap; gap: 0.45rem; }}
     .filter-btn {{
@@ -330,7 +413,7 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
       border-radius: 8px;
       padding: 0.45rem 0.85rem;
       font-size: 0.9rem;
-      min-width: 240px;
+      min-width: 260px;
     }}
     .grid {{
       display: grid;
@@ -358,23 +441,27 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
       flex-wrap: wrap;
     }}
     .domain-pill {{
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }}
-    .badges {{ display: flex; gap: 0.4rem; }}
+    .badges {{ display: flex; gap: 0.35rem; flex-wrap: wrap; }}
     .badge {{
       font-family: var(--mono);
-      font-size: 0.75rem;
-      padding: 0.16rem 0.55rem;
+      font-size: 0.73rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 999px;
       border: 1px solid transparent;
     }}
-    .status-open {{ background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.35); }}
+    .verif-lean4-proof {{ background: rgba(96, 165, 250, 0.14); color: #93c5fd; border-color: rgba(96, 165, 250, 0.32); }}
+    .verif-executable-verifier {{ background: rgba(45, 212, 191, 0.14); color: var(--teal); border-color: rgba(45, 212, 191, 0.35); }}
+    .verif-evidence-agreement {{ background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }}
+    .verif-prospective-program {{ background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.35); }}
+    .status-open, .status-active {{ background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border-color: rgba(52, 211, 153, 0.35); }}
     .status-partial {{ background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }}
-    .status-proved, .status-disproved {{ background: rgba(96, 165, 250, 0.16); color: var(--accent); border-color: rgba(96, 165, 250, 0.4); }}
+    .status-proved, .status-disproved, .status-resolved {{ background: rgba(96, 165, 250, 0.16); color: var(--accent); border-color: rgba(96, 165, 250, 0.4); }}
     .diff-warmup {{ background: rgba(52, 211, 153, 0.1); color: #6ee7b7; }}
     .diff-solid {{ background: rgba(96, 165, 250, 0.12); color: #93c5fd; }}
     .diff-hard {{ background: rgba(251, 191, 36, 0.14); color: #fcd34d; }}
@@ -385,6 +472,14 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
     .card-title a:hover {{ color: var(--accent); }}
     .problem-id {{ font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }}
     .card-summary {{ margin: 0; color: #cbd5e1; font-size: 0.94rem; }}
+    .non-claims-banner {{
+      font-size: 0.82rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 7px;
+      background: rgba(248, 113, 113, 0.10);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }}
     .frontier-box {{
       margin: 0.2rem 0;
       padding: 0.8rem 0.95rem;
@@ -425,7 +520,7 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
       flex-wrap: wrap;
     }}
     .source-note {{ font-size: 0.76rem; color: var(--muted); }}
-    .actions {{ display: flex; gap: 0.45rem; }}
+    .actions {{ display: flex; gap: 0.45rem; flex-wrap: wrap; }}
     .action-link {{
       font-family: var(--mono);
       font-size: 0.78rem;
@@ -471,21 +566,25 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
       <div class="eyebrow">queelius / computational-frontier</div>
       <h1>Computational Frontier</h1>
       <p class="lead">
-        A curated, machine-verifiable collection of bite-sized open mathematics problems sitting
-        right at the boundary of exhaustive computation, SAT/LP certificates, and formal proof in
-        Lean 4. Designed for both human mathematicians and autonomous AI coding agents.
+        A curated, machine-verifiable open problem board spanning formal mathematics (Lean 4),
+        arXiv algorithmic lower/upper bounds (executable verifiers), biomedical &amp; oncology
+        literature curation (pinned-ontology evidence agreement), and empirical science
+        (prospective scoring on write-once vintages). Built for humans and AI coding agents via
+        a single <code>join.txt</code> onboarding contract.
       </p>
       <div class="hero-links">
         <a class="btn btn-primary" href="join.txt">Read join.txt (AI &amp; Human Guide)</a>
+        <a class="btn" href="VALIDATION.md">VALIDATION.md (Trust Model)</a>
         <a class="btn" href="problems.json">problems.json (API)</a>
         <a class="btn" href="https://github.com/queelius/computational-frontier" target="_blank" rel="noopener">GitHub Repository</a>
         <a class="btn" href="https://github.com/queelius/computational-frontier/pulls" target="_blank" rel="noopener">Open PRs</a>
       </div>
       <div class="stats">
         <div class="stat"><div class="stat-num">{total}</div><div class="stat-label">Curated Problems</div></div>
-        <div class="stat"><div class="stat-num">{open_count}</div><div class="stat-label">Open Frontiers</div></div>
-        <div class="stat"><div class="stat-num">{solved_count}</div><div class="stat-label">Formally Resolved</div></div>
-        <div class="stat"><div class="stat-num">{len(domains)}</div><div class="stat-label">Mathematical Domains</div></div>
+        <div class="stat"><div class="stat-num">{open_count}</div><div class="stat-label">Open / Active Frontiers</div></div>
+        <div class="stat"><div class="stat-num">{len(tracks)}</div><div class="stat-label">Scientific Tracks</div></div>
+        <div class="stat"><div class="stat-num">{len(vkinds)}</div><div class="stat-label">Verification Tracks</div></div>
+        <div class="stat"><div class="stat-num">{solved_count}</div><div class="stat-label">Resolved</div></div>
       </div>
       <div class="agent-box">
         <strong>Point an AI coding agent here:</strong>
@@ -495,8 +594,13 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
 
     <main>
       <div class="controls">
-        <div class="filters">{"".join(domain_buttons)}</div>
-        <input id="search" type="search" placeholder="Filter problems, OEIS IDs, tags..." aria-label="Filter problems">
+        <div class="controls-row">
+          <div class="filters">{"".join(track_buttons)}</div>
+          <input id="search" type="search" placeholder="Filter problems, arXiv/OEIS/MONDO IDs, tags..." aria-label="Filter problems">
+        </div>
+        <div class="controls-row">
+          <div class="filters">{"".join(verif_buttons)}</div>
+        </div>
       </div>
       <div class="grid" id="problem-grid">
         {"".join(cards)}
@@ -518,22 +622,25 @@ def render_site_html(problems: list[dict[str, Any]]) -> str:
       const buttons = document.querySelectorAll('.filter-btn');
       const search = document.getElementById('search');
       const cards = document.querySelectorAll('.card');
-      let activeDomain = 'all';
+      const state = {{ track: 'all', verif: 'all' }};
 
       function apply() {{
         const q = (search.value || '').trim().toLowerCase();
         cards.forEach(card => {{
-          const domOk = activeDomain === 'all' || card.dataset.domain === activeDomain;
+          const trackOk = state.track === 'all' || card.dataset.track === state.track;
+          const verifOk = state.verif === 'all' || card.dataset.verif === state.verif;
           const qOk = !q || card.dataset.search.includes(q);
-          card.classList.toggle('hidden', !(domOk && qOk));
+          card.classList.toggle('hidden', !(trackOk && verifOk && qOk));
         }});
       }}
 
       buttons.forEach(btn => {{
         btn.addEventListener('click', () => {{
-          buttons.forEach(b => b.classList.remove('active'));
+          const group = btn.dataset.filterGroup;
+          document.querySelectorAll(`.filter-btn[data-filter-group="${{group}}"]`)
+            .forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          activeDomain = btn.dataset.domain;
+          state[group] = btn.dataset.value;
           apply();
         }});
       }});
@@ -553,16 +660,18 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
     readme_old = readme_path.read_text(encoding="utf-8")
     readme_new = update_readme_content(readme_old, table_md)
 
-    join_src = root / "docs" / "join.txt"
-    join_text = join_src.read_text(encoding="utf-8")
+    join_text = (root / "docs" / "join.txt").read_text(encoding="utf-8")
+    validation_text = (root / "docs" / "VALIDATION.md").read_text(encoding="utf-8")
 
     site_dir = root / "site"
     index_new = render_site_html(problems)
     problems_json_new = json.dumps(
         {
-            "schema_version": 1,
+            "schema_version": 2,
             "repository": "https://github.com/queelius/computational-frontier",
             "count": len(problems),
+            "tracks": sorted({p["track"] for p in problems}),
+            "verification_kinds": sorted({p["verification"]["kind"] for p in problems}),
             "problems": problems,
         },
         indent=2,
@@ -573,6 +682,7 @@ def build(root: Path = REPO_ROOT, check: bool = False) -> int:
         (readme_path, readme_new),
         (site_dir / "index.html", index_new),
         (site_dir / "join.txt", join_text),
+        (site_dir / "VALIDATION.md", validation_text),
         (site_dir / "problems.json", problems_json_new),
         (site_dir / ".nojekyll", ""),
     ]

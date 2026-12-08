@@ -1,0 +1,39 @@
+{
+  "id": "mm-structured-ul-5x5",
+  "title": "Bilinear Rank of 5x5 Upper-Triangular by Lower-Triangular Matrix Multiplication",
+  "track": "computer-science",
+  "domain": "tensor-complexity",
+  "status": "open",
+  "difficulty": "hard",
+  "summary": "Improve the bilinear tensor rank upper bound of 47 (over F2 and Z; naive 55) for multiplying a 5x5 upper-triangular matrix by a 5x5 lower-triangular matrix established via flip-graph search in Khoruzhii, Gelss & Pokutta (arXiv:2511.10786, Table 9).",
+  "known_frontier": {
+    "label": "Rank <= 47 over F2 and Z; <= 50 over F3 (arXiv:2511.10786, Nov 2025; naive 55)",
+    "small_terms": "ul best ranks (F2/Z): n=2 -> 5, n=3 -> 13, n=4 -> 27, n=5 -> 47",
+    "open_target": "Exhibit an exact bilinear decomposition of 5x5 upper*lower matrix multiplication over F2 or Z of rank <= 46 passing verify.py."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "tier": "tier1-machine",
+    "verifier": "verify.py",
+    "metric": {
+      "name": "bilinear_rank_ul_5x5",
+      "direction": "minimize",
+      "baseline": 47,
+      "target": 46
+    }
+  },
+  "tags": ["matrix-multiplication", "structured-tensors", "flip-graph", "arxiv", "algorithms"],
+  "references": [
+    {
+      "label": "Khoruzhii, Gelss & Pokutta (arXiv:2511.10786)",
+      "url": "https://arxiv.org/abs/2511.10786",
+      "kind": "arxiv"
+    }
+  ],
+  "source_attribution": {
+    "origin": "K. Khoruzhii, P. Gelss & S. Pokutta (arXiv:2511.10786, Nov 2025)",
+    "license": "Apache-2.0 / CC-BY-4.0",
+    "url": "https://arxiv.org/abs/2511.10786"
+  },
+  "verified_results": []
+}

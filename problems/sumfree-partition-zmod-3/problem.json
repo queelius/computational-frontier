@@ -1,6 +1,7 @@
 {
   "id": "sumfree-partition-zmod-3",
   "title": "Maximum 3-Colorable Sum-Free Subset of Z/nZ",
+  "track": "mathematics",
   "domain": "additive-combinatorics",
   "status": "open",
   "difficulty": "hard",
@@ -9,6 +10,10 @@
     "label": "Exact n = 2..40 certified; a(41) and closed form open",
     "small_terms": "n=2..20: 1,2,3,4,5,6,7,8,9,10,11,12,13,13,14,14,16,16,18; ...; a(36..40) = 33,32,33,36,36",
     "open_target": "Certify exact a(41) (witness + UNSAT/formal upper bound) or prove a sharp general upper bound for prime moduli."
+  },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
   },
   "lean_statement": "Statement.lean",
   "lean_targets": [
@@ -20,11 +25,19 @@
     {
       "decl": "ComputationalFrontier.SumFreePartitionZMod3.exact_a41",
       "role": "exact",
-      "holes": ["ComputationalFrontier.SumFreePartitionZMod3.answer"]
+      "holes": [
+        "ComputationalFrontier.SumFreePartitionZMod3.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["schur-numbers", "sum-free", "cyclic-groups", "sat", "oeis-a396816"],
+  "tags": [
+    "schur-numbers",
+    "sum-free",
+    "cyclic-groups",
+    "sat",
+    "oeis-a396816"
+  ],
   "references": [
     {
       "label": "OEIS A396816",

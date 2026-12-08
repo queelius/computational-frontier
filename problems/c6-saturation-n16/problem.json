@@ -1,6 +1,7 @@
 {
   "id": "c6-saturation-n16",
   "title": "Exact C_6-Saturation Number sat(16, C_6) and Asymptotic Constant",
+  "track": "mathematics",
   "domain": "extremal-graph-theory",
   "status": "open",
   "difficulty": "frontier",
@@ -10,16 +11,28 @@
     "small_terms": "sat(6..15, C_6) = 9, 10, 11, 12, 13, 14, 16, 17, 19, 20",
     "open_target": "Determine exact sat(16, C_6) (witness graph + lower-bound proof) or sharpen asymptotic bounds toward 4n/3 + O(1)."
   },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
+  },
   "lean_statement": "Statement.lean",
   "lean_targets": [
     {
       "decl": "ComputationalFrontier.C6SaturationN16.exact_sat_16_C6",
       "role": "exact",
-      "holes": ["ComputationalFrontier.C6SaturationN16.answer"]
+      "holes": [
+        "ComputationalFrontier.C6SaturationN16.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["graph-saturation", "cycles", "house-of-graphs", "zenodo", "extremal-graphs"],
+  "tags": [
+    "graph-saturation",
+    "cycles",
+    "house-of-graphs",
+    "zenodo",
+    "extremal-graphs"
+  ],
   "references": [
     {
       "label": "Zenodo v6 (10.5281/zenodo.23527267)",

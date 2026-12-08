@@ -1,0 +1,44 @@
+{
+  "id": "cw-code-a28-10-12",
+  "title": "Binary Constant-Weight Code Lower Bound A(28, 10, 12)",
+  "track": "mathematics",
+  "domain": "coding-theory",
+  "status": "open",
+  "difficulty": "hard",
+  "summary": "Raise the lower bound A(28, 10, 12) >= 390 in Brouwer's table of binary constant-weight codes (upper bound 1977; neighboring A(28, 10, 13) >= 756), motivated by recent prescribed-automorphism orbit-graph MWIS breakthroughs (Dzoba, arXiv:2610.24025, Oct 2026).",
+  "known_frontier": {
+    "label": "390 <= A(28, 10, 12) <= 1977 (Brouwer table; adjacent A(28,10,13) >= 756)",
+    "small_terms": "A(24,10,12)>=123, A(25,10,12)>=157, A(26,10,12)>=214, A(27,10,12)>=351, A(28,10,12)>=390",
+    "open_target": "Exhibit an explicit binary constant-weight code of length 28, weight 12, minimum distance >= 10 with >= 391 codewords passing verify.py."
+  },
+  "verification": {
+    "kind": "executable-verifier",
+    "tier": "tier1-machine",
+    "verifier": "verify.py",
+    "metric": {
+      "name": "code_size",
+      "direction": "maximize",
+      "baseline": 390,
+      "target": 391
+    }
+  },
+  "tags": ["coding-theory", "constant-weight-codes", "mwis", "automorphism-groups", "arxiv"],
+  "references": [
+    {
+      "label": "Dzoba (arXiv:2610.24025)",
+      "url": "https://arxiv.org/abs/2610.24025",
+      "kind": "arxiv"
+    },
+    {
+      "label": "Brouwer A(n,d,w) Table",
+      "url": "https://www.win.tue.nl/~aeb/codes/Andw.html",
+      "kind": "site"
+    }
+  ],
+  "source_attribution": {
+    "origin": "A. E. Brouwer A(n,d,w) Table & C. Dzoba (arXiv:2610.24025)",
+    "license": "CC-BY-4.0 / Apache-2.0",
+    "url": "https://arxiv.org/abs/2610.24025"
+  },
+  "verified_results": []
+}

@@ -1,6 +1,7 @@
 {
   "id": "node-kayles-3xn-grid",
   "title": "Sprague-Grundy Values of Node-Kayles on the 3 x n Grid Graph",
+  "track": "mathematics",
   "domain": "combinatorial-games",
   "status": "open",
   "difficulty": "hard",
@@ -9,6 +10,10 @@
     "label": "Exact through n = 17 (a(17) = 2); a(18) and periodicity open",
     "small_terms": "a(1..17) = 2, 1, 1, 0, 3, 3, 2, 2, 2, 3, 3, 5, 2, 4, 1, 3, 2",
     "open_target": "Compute and verify a(18) (54-vertex grid) or prove eventual periodicity / structural nimber bounds for P_3 x P_n."
+  },
+  "verification": {
+    "kind": "lean4-proof",
+    "tier": "tier1-machine"
   },
   "lean_statement": "Statement.lean",
   "lean_targets": [
@@ -20,11 +25,19 @@
     {
       "decl": "ComputationalFrontier.NodeKayles3xN.exact_grid_3x18",
       "role": "exact",
-      "holes": ["ComputationalFrontier.NodeKayles3xN.answer"]
+      "holes": [
+        "ComputationalFrontier.NodeKayles3xN.answer"
+      ]
     }
   ],
   "explore_script": "explore.py",
-  "tags": ["node-kayles", "sprague-grundy", "nimbers", "grid-graphs", "oeis-a316632"],
+  "tags": [
+    "node-kayles",
+    "sprague-grundy",
+    "nimbers",
+    "grid-graphs",
+    "oeis-a316632"
+  ],
   "references": [
     {
       "label": "OEIS A316632",
